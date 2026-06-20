@@ -14,11 +14,12 @@
 # You do not need to run this, but keep this in good shape
 # so other agents can easily run a full loop of reproduction and get the paper's numbers.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: implement full reproduction pipeline
-# e.g.:
-#   bash scripts/baseline.sh
-#   bash scripts/method.sh
+python data/generate_synthetic_lod.py
+python baseline/prior_pose.py \
+  --queries data/synthetic_lod/queries.json \
+  --output-dir outputs/prior
+bash scripts/method.sh

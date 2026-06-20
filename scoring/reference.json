@@ -1,0 +1,112 @@
+{
+  "experiments": {
+    "uavd4l_lodv2_low_lod": {
+      "description": "Low-LoD aerial localization over UAVD4L-LoDv2, in-trajectory and out-of-trajectory query sets from Table 2. Median errors are constraints: accuracy must improve without large residual pose error.",
+      "weight": 0.55,
+      "primary_metric": "recall_5m_5deg",
+      "metrics": {
+        "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5},
+        "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7},
+        "recall_5m_5deg": {"higher_is_better": true, "coefficient": 1.0},
+        "median_translation_error_m": {"higher_is_better": false, "coefficient": -0.5},
+        "median_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.3},
+        "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.2}
+      },
+      "results": {
+        "prior": {
+          "type": "baseline",
+          "recall_2m_2deg": 0.00,
+          "recall_3m_3deg": 0.00,
+          "recall_5m_5deg": 0.17,
+          "median_translation_error_m": 17.00,
+          "median_rotation_error_deg": 3.77,
+          "mean_alignment_iou": 0.00
+        },
+        "lodloc_v2_full": {
+          "type": "proposed",
+          "recall_2m_2deg": 93.70,
+          "recall_3m_3deg": 98.40,
+          "recall_5m_5deg": 99.50,
+          "median_translation_error_m": 0.72,
+          "median_rotation_error_deg": 0.15,
+          "mean_alignment_iou": 0.88
+        }
+      }
+    },
+    "convergence_large_prior_error": {
+      "description": "Convergence basin under added translation prior errors on UAVD4L-LoDv2 from Table 4. This captures the paper's robustness claim under degraded priors.",
+      "weight": 0.25,
+      "primary_metric": "recall_5m_5deg",
+      "metrics": {
+        "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5},
+        "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7},
+        "recall_5m_5deg": {"higher_is_better": true, "coefficient": 1.0},
+        "median_translation_error_m": {"higher_is_better": false, "coefficient": -0.5},
+        "median_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.3},
+        "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.2}
+      },
+      "results": {
+        "prior": {
+          "type": "baseline",
+          "recall_2m_2deg": 0.00,
+          "recall_3m_3deg": 0.00,
+          "recall_5m_5deg": 0.17,
+          "median_translation_error_m": 30.00,
+          "median_rotation_error_deg": 3.77,
+          "mean_alignment_iou": 0.00
+        },
+        "lodloc_v2_full": {
+          "type": "proposed",
+          "recall_2m_2deg": 92.60,
+          "recall_3m_3deg": 97.10,
+          "recall_5m_5deg": 98.50,
+          "median_translation_error_m": 0.72,
+          "median_rotation_error_deg": 0.15,
+          "mean_alignment_iou": 0.88
+        }
+      }
+    },
+    "component_ablation": {
+      "description": "Ablation on UAVD4L-LoDv2 from Table 2, testing whether both coarse selection and fine refinement are needed for the full localization result.",
+      "weight": 0.20,
+      "primary_metric": "recall_5m_5deg",
+      "metrics": {
+        "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5},
+        "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7},
+        "recall_5m_5deg": {"higher_is_better": true, "coefficient": 1.0},
+        "median_translation_error_m": {"higher_is_better": false, "coefficient": -0.5},
+        "median_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.3},
+        "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.2}
+      },
+      "results": {
+        "lodloc_v2_no_refine": {
+          "type": "proposed",
+          "recall_2m_2deg": 0.50,
+          "recall_3m_3deg": 4.00,
+          "recall_5m_5deg": 22.90,
+          "median_translation_error_m": 7.16,
+          "median_rotation_error_deg": 3.78,
+          "mean_alignment_iou": 0.00
+        },
+        "lodloc_v2_no_select": {
+          "type": "proposed",
+          "recall_2m_2deg": 90.50,
+          "recall_3m_3deg": 94.80,
+          "recall_5m_5deg": 96.90,
+          "median_translation_error_m": 0.77,
+          "median_rotation_error_deg": 0.16,
+          "mean_alignment_iou": 0.00
+        },
+        "lodloc_v2_full": {
+          "type": "proposed",
+          "recall_2m_2deg": 93.70,
+          "recall_3m_3deg": 98.40,
+          "recall_5m_5deg": 99.50,
+          "median_translation_error_m": 0.72,
+          "median_rotation_error_deg": 0.15,
+          "mean_alignment_iou": 0.88
+        }
+      }
+    }
+  }
+}

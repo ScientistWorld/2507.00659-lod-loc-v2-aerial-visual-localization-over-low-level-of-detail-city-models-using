@@ -1,50 +1,26 @@
 # Evaluation Targets
 
-<!-- Do not edit this unless you decide to stop -->
+## Primary: lod1_pose_accuracy
+Tests whether the system accurately estimates UAV camera pose when the reference map is low-LoD city geometry.
+- **Metric**: recall_2m_2deg, recall_3m_3deg, recall_5m_5deg (higher is better); median_translation_error_m and median_rotation_error_deg (lower is better)
+- **How to run**: evaluate on the LoD1 benchmark split with real query images, priors, camera calibration, reference geometry, and ground-truth poses.
 
-<!--
-Describe what a scientist could optimize and how to measure it.
+## Constraint: low_lod_reference
+Checks that the central benchmark is solved using low-LoD map geometry rather than textured meshes, image databases, or higher-detail 3D reconstructions.
+- **Metric**: lod_level_used (must be LoD1 for the primary benchmark); uses_texture_reference (must be false)
+- **How to run**: inspect the reference asset selected by the method and record whether any textured or high-LoD reference is used for localization.
 
-If a paper claims "we get X without sacrificing Y." Your targets must
-capture BOTH sides. Without constraint targets, a scientist can trivially
-"improve" by breaking the property the paper was designed to satisfy.
+## Constraint: prior_error_robustness
+Tests whether pose accuracy remains strong when the initial pose prior is degraded by larger translation errors.
+- **Metric**: robust_recall_2m_2deg, robust_recall_3m_3deg, robust_recall_5m_5deg (higher is better)
+- **How to run**: evaluate the same query set after applying fixed translation perturbation ranges to the prior pose.
 
-Three kinds of targets:
+## Secondary: high_lod_generalization
+Tests whether the localization system also performs well when the reference geometry has higher LoD.
+- **Metric**: recall_2m_2deg, recall_3m_3deg, recall_5m_5deg (higher is better)
+- **How to run**: evaluate on available LoD2 or LoD3 benchmark variants using the same pose-error thresholds.
 
-  PRIMARY    — the main thing the paper optimizes (accuracy, PSNR, etc.)
-  CONSTRAINT — what the paper must maintain (security, fairness, param count,
-               baseline comparison). Constraint metrics guard against cheating:
-               a scientist who ignores the constraint should score WORSE.
-  ABLATION   — what breaks when the key idea is removed (wrong-key test,
-               no-module test). Proves the method actually does something. 
-               This can be ignored if truly not important.
-
-For each target, write:
-- What the experiment tests (one sentence)
-- The primary metric and direction (higher/lower is better)
-- How to run evaluation
-
-Every target here MUST appear in both reference.json and scores.json.
-Do not list targets you cannot measure — phantom targets are worse than
-missing targets.
-
-Example for a steganography paper:
-
-## Primary: reconstruction_quality
-Cover and hidden scene PSNR on Blender Synthetic.
-- **Metric**: psnr (higher is better)
-
-## Constraint: key_security
-Wrong-key rendering must produce incoherent output.
-- **Metric**: wrong_key_psnr (lower is better — high means security is broken)
-
-## Ablation: vs_standalone_baseline
-Cover quality should match standalone model (no hidden scene embedded).
-- **Metric**: psnr_gap (lower is better — large gap means hiding costs quality)
-
-Delete this comment block and fill in your actual targets below.
--->
-
-<!-- This is high-level. IT IS ABOUT CONCEPT, NOT NUMBERS. DO NOT INCLUDE ANY ACTUAL VALUES FROM THE PAPER OR YOUR EXPERIMENTS HERE. -->
-
-<!-- This should EXACTLY corresponds to the structure in your scores.json. -->
+## Ablation: stage_contribution
+Tests whether the main performance comes from the full coarse-to-fine pose estimation pipeline rather than from a single stage or the raw prior.
+- **Metric**: recall_gap_to_full (lower is better for ablated variants; larger full-minus-ablated gaps indicate the full system adds value)
+- **How to run**: compare the full method to configured ablations and to the prior-only baseline on the same LoD1 split.

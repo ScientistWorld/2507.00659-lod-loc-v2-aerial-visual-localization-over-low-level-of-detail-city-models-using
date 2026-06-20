@@ -1,15 +1,23 @@
 # Evaluation
 
-How success is measured. Describe only the metrics, targets, and evaluation procedure — do NOT describe the paper's method or how they achieved these results. Think of this as a general evaluation protocal for other scientists trying to solve the same problem, where they should not see this paper's solution.
-
 ## Metrics
 
-<!-- What metrics are used? How are they computed? What does higher/lower mean? -->
+- **Pose recall at thresholds:** percentage of queries whose translation error and yaw/rotation error are both below fixed thresholds, reported at 2m-2deg, 3m-3deg, and 5m-5deg. Higher is better.
+- **Median translation error:** median Euclidean position error in meters over evaluated queries. Lower is better.
+- **Median rotation/yaw error:** median orientation error in degrees over evaluated queries. Lower is better.
+- **Map-detail constraint:** results should be reported for LoD1 reference geometry when evaluating the paper's central claim, not only for high-LoD or textured maps.
+- **Prior-error robustness:** pose recall should be measured when the initial pose is perturbed by larger translation-error ranges. Higher recall under larger perturbations is better.
 
 ## Baselines and Targets
 
-<!-- What performance levels exist as reference points? Include the paper's reported numbers as targets, and any standard baselines. A scientist agent should know what "good" looks like. -->
+Reference baselines in the paper include the raw prior pose, texture-model pipelines using SIFT+NN, SuperPoint+SuperGlue, LoFTR, e-LoFTR, and RoMA, LoD-model baselines CAD-Loc and MC-Loc, and the original LoD-Loc.
+
+The headline LoD1 targets are the paper's full-system recalls on UAVD4L-LoDv2 and Swiss-EPFLv2. On UAVD4L-LoDv2, the reported full-system target is 93.70 / 98.40 / 99.50% for in-trajectory and 97.90 / 99.80 / 100.00% for out-of-trajectory at 2m-2deg / 3m-3deg / 5m-5deg. On Swiss-EPFLv2, the corresponding target is 54.20 / 74.60 / 92.00% for in-place and 31.40 / 58.53 / 86.30% for out-of-place.
+
+Constraint targets should include use of LoD1 models for the central benchmark and robustness to degraded priors. The paper reports UAVD4L-LoDv2 recall remaining high for added translation prior-error ranges from +/-30 m to +/-200 m.
 
 ## Evaluation Protocol
 
-<!-- How should evaluation be run? What data split, what conditions? Any important details about how to compare fairly (e.g., fixed seeds, specific test sets, averaging over runs). -->
+Evaluate on real drone query images with ground-truth poses and a georeferenced reference model. Report in-trajectory/in-place and out-of-trajectory/out-of-place splits separately when available, because route or place shift is part of the difficulty. Use the same camera calibration, prior-pose format, image preprocessing, and pose-error computation for every compared method.
+
+For the central claim, evaluate against LoD1 reference geometry. High-LoD LoD2/LoD3 evaluations are secondary generalization checks and should not replace the LoD1 benchmark. For prior robustness, apply the same perturbation protocol to all methods and report threshold recall at each perturbation range.

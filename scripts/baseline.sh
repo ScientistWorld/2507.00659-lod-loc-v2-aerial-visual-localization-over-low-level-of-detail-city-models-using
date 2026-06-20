@@ -13,8 +13,13 @@
 # Usage:
 #   bash scripts/baseline.sh <name>
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
-# TODO: run baseline
+python data/generate_synthetic_lod.py
+python baseline/prior_pose.py \
+  --queries data/synthetic_lod/queries.json \
+  --output-dir outputs/prior
+
+bash scripts/evaluate.sh

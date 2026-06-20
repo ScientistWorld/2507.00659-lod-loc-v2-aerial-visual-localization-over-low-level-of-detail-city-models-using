@@ -20,11 +20,39 @@
 #
 # Called from run.sh after training, or independently.
 
-set -e
+set -euo pipefail
 
 cd /home/user
 
 mkdir -p scoring
 
-# TODO: implement evaluation using code in eval/
-# Must write scoring/scores.json at the end
+runs=()
+
+if [ -f outputs/prior/predictions.json ]; then
+  runs+=(--run uavd4l_lodv2_low_lod prior outputs/prior/predictions.json)
+  runs+=(--run convergence_large_prior_error prior outputs/prior/predictions.json)
+fi
+if [ -f outputs/lodloc_v2_full/predictions.json ]; then
+  runs+=(--run uavd4l_lodv2_low_lod lodloc_v2_full outputs/lodloc_v2_full/predictions.json)
+  runs+=(--run convergence_large_prior_error lodloc_v2_full outputs/lodloc_v2_full/predictions.json)
+  runs+=(--run component_ablation lodloc_v2_full outputs/lodloc_v2_full/predictions.json)
+fi
+if [ -f outputs/lodloc_v2_no_refine/predictions.json ]; then
+  runs+=(--run component_ablation lodloc_v2_no_refine outputs/lodloc_v2_no_refine/predictions.json)
+fi
+if [ -f outputs/lodloc_v2_no_select/predictions.json ]; then
+  runs+=(--run component_ablation lodloc_v2_no_select outputs/lodloc_v2_no_select/predictions.json)
+fi
+
+if [ "${#runs[@]}" -eq 0 ]; then
+  echo "No prediction files found under outputs/." >&2
+  exit 1
+fi
+
+python eval/evaluate_lod.py \
+  --queries data/synthetic_lod/queries.json \
+  --data-root data/synthetic_lod \
+  --output scoring/scores.json \
+  "${runs[@]}"
+
+python validate.py --compare

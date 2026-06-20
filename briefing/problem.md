@@ -1,17 +1,13 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Can a UAV estimate its absolute camera pose accurately using only a query image, a noisy onboard pose prior, and a lightweight georeferenced low-LoD city model? The gap is that many localization systems depend on textured reconstructions, satellite imagery, or high-LoD geometry, while widely available LoD1 city models contain only coarse building volumes and lack texture or fine structural detail.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Reliable localization from low-LoD maps would make urban UAV navigation practical in many more regions because LoD1 models are compact, broadly available, and expose less sensitive visual detail than textured maps. It also matters when GPS or other onboard priors are noisy but still provide an approximate starting pose.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful system returns accurate 4-DoF pose estimates, measured by recall under translation/rotation thresholds such as 2m-2deg, 3m-3deg, and 5m-5deg, plus low median translation and yaw errors. It should work on LoD1 geometry, generalize across routes or places, and remain useful when the prior pose has substantial translation error.
