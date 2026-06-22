@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: true
 milestone: none
-notes: "CPU smoke job: run scripts/reproduce.sh to execute the compact LoD-Loc v2 silhouette-alignment pipeline, baseline, ablations, degraded-prior run, and scoring."
+notes: "Continuing-agent audit found no completed scores yet. Run scripts/reproduce.sh on a CPU test node to generate LoD-Loc v2 method outputs, baselines, ablations, degraded-prior scores, and scoring/scores.json."

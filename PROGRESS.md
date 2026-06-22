@@ -10,6 +10,7 @@
 ## Results
 
 - No reproduced scores yet. A CPU test job is being submitted to run `scripts/reproduce.sh` and write `scoring/scores.json`.
+- Continuing-agent audit on 2026-06-22 confirmed that `python validate.py` passes, but the workspace still lacks `scoring/scores.json`; only a partial method mask artifact is present under `outputs/`.
 
 ## Remaining
 
@@ -21,6 +22,7 @@
 
 - The public upstream repository does not bundle the released LoD1 datasets or trained segmentation weights. Its README also states that public code substitutes Blender rendering for the OSG renderer described in the paper.
 - A local login-node sanity run was stopped after it exceeded a short interactive check window; the pipeline will be run through the scheduler instead.
+- Because scoring has not completed yet, the current milestone remains `none` despite the implementation being present.
 
 ## Deviations from Paper
 
