@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Improvements: added strict recall and p90 tail-error metrics to train/test evaluators; completed metric descriptions and anti-shortcut coefficients in reference.json; documented remaining saturation and manifest-order risks. Notes: no scores_train.json or scores_test.json stubs present."

@@ -5,12 +5,15 @@
       "weight": 0.55,
       "primary_metric": "recall_5m_5deg",
       "metrics": {
-        "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5},
-        "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7},
-        "recall_5m_5deg": {"higher_is_better": true, "coefficient": 1.0},
-        "median_translation_error_m": {"higher_is_better": false, "coefficient": -0.5},
-        "median_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.3},
-        "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.2}
+        "recall_1m_1deg": {"higher_is_better": true, "coefficient": 0.35, "description": "Strict pose recall that catches methods tuned only to the looser headline threshold."},
+        "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5, "description": "Tight localization recall under the paper's standard pose-threshold family."},
+        "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7, "description": "Intermediate localization recall that reduces sensitivity to a single threshold."},
+        "recall_5m_5deg": {"higher_is_better": true, "coefficient": 1.0, "description": "Headline localization recall at the paper's broad success threshold."},
+        "median_translation_error_m": {"higher_is_better": false, "coefficient": -0.45, "description": "Typical 3D position error, penalizing methods that pass thresholds with biased poses."},
+        "median_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.25, "description": "Typical yaw error, preserving the 4-DoF pose-estimation constraint."},
+        "p90_translation_error_m": {"higher_is_better": false, "coefficient": -0.35, "description": "Tail 3D position error, catching methods that sacrifice hard queries while optimizing average recall."},
+        "p90_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.2, "description": "Tail yaw error, catching unstable orientation estimates on hard queries."},
+        "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.25, "description": "Mean silhouette alignment quality, tying pose accuracy to the low-LoD render-and-compare evidence."}
       },
       "results": {
         "prior": {
@@ -38,12 +41,15 @@
       "weight": 0.25,
       "primary_metric": "recall_5m_5deg",
       "metrics": {
-        "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5},
-        "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7},
-        "recall_5m_5deg": {"higher_is_better": true, "coefficient": 1.0},
-        "median_translation_error_m": {"higher_is_better": false, "coefficient": -0.5},
-        "median_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.3},
-        "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.2}
+        "recall_1m_1deg": {"higher_is_better": true, "coefficient": 0.35, "description": "Strict pose recall under degraded priors, catching brittle refinements that only recover coarse accuracy."},
+        "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5, "description": "Tight localization recall when the initial translation prior is substantially noisier."},
+        "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7, "description": "Intermediate robustness recall that reduces sensitivity to a single success threshold."},
+        "recall_5m_5deg": {"higher_is_better": true, "coefficient": 1.0, "description": "Headline convergence-basin recall under large prior error."},
+        "median_translation_error_m": {"higher_is_better": false, "coefficient": -0.45, "description": "Typical 3D position error after recovering from the degraded prior."},
+        "median_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.25, "description": "Typical yaw error after recovering from the degraded prior."},
+        "p90_translation_error_m": {"higher_is_better": false, "coefficient": -0.35, "description": "Tail 3D position error, catching methods that recover only the easy large-prior cases."},
+        "p90_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.2, "description": "Tail yaw error, catching unstable orientation recovery under noisy priors."},
+        "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.25, "description": "Mean silhouette alignment quality under degraded priors."}
       },
       "results": {
         "prior": {
@@ -71,12 +77,15 @@
       "weight": 0.20,
       "primary_metric": "recall_5m_5deg",
       "metrics": {
-        "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5},
-        "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7},
-        "recall_5m_5deg": {"higher_is_better": true, "coefficient": 1.0},
-        "median_translation_error_m": {"higher_is_better": false, "coefficient": -0.5},
-        "median_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.3},
-        "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.2}
+        "recall_1m_1deg": {"higher_is_better": true, "coefficient": 0.35, "description": "Strict pose recall for separating full methods from partial ablations."},
+        "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5, "description": "Tight localization recall for the ablation comparison."},
+        "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7, "description": "Intermediate localization recall for the ablation comparison."},
+        "recall_5m_5deg": {"higher_is_better": true, "coefficient": 1.0, "description": "Headline ablation recall at the broad success threshold."},
+        "median_translation_error_m": {"higher_is_better": false, "coefficient": -0.45, "description": "Typical 3D position error, checking that ablation gains are not threshold artifacts."},
+        "median_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.25, "description": "Typical yaw error, checking that ablation gains preserve 4-DoF pose quality."},
+        "p90_translation_error_m": {"higher_is_better": false, "coefficient": -0.35, "description": "Tail 3D position error, catching ablations or variants that fail hard queries."},
+        "p90_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.2, "description": "Tail yaw error, catching unstable ablation behavior on hard queries."},
+        "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.25, "description": "Mean silhouette alignment quality, checking that ablation performance reflects low-LoD evidence use."}
       },
       "results": {
         "lodloc_v2_no_refine": {
