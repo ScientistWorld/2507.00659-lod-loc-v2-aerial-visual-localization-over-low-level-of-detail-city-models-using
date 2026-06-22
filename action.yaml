@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Reproduced the core explicit silhouette-alignment localization claim on the compact LoD1 substitute benchmark, including degraded-prior robustness and component ablations. validate.py --compare passes with scoring/scores.json."
+notes: "Reproduced the core explicit silhouette-alignment localization claim on the compact LoD1 substitute benchmark, including degraded-prior robustness and component ablations. Corrected Table 2 reference transcriptions and validate.py --compare now passes."

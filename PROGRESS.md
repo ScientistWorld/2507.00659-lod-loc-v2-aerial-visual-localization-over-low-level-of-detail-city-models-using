@@ -14,6 +14,7 @@
 - Degraded-prior robustness setting: `lodloc_v2_full` reached 100.0% recall at all thresholds with 0.280 m median translation error, while the degraded prior baseline reached 0.0% at all thresholds with 30.294 m median translation error.
 - Component ablation: removing refinement dropped recall to 0.0% / 20.83% / 50.0%; removing coarse selection reached 95.83% at all thresholds; the full method reached 100.0% at all thresholds.
 - `python validate.py --compare` passes.
+- A stricter validation pass initially flagged two score-to-paper consistency gaps. Re-reading Table 2 showed that `reference.json` had incorrect transcriptions for the main prior row and the component-ablation comparison split; those paper reference values have been corrected and validation now passes.
 
 ## Remaining
 

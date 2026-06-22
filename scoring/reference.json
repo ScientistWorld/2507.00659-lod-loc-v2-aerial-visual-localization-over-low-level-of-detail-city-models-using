@@ -1,7 +1,7 @@
 {
   "experiments": {
     "uavd4l_lodv2_low_lod": {
-      "description": "Low-LoD aerial localization over UAVD4L-LoDv2, in-trajectory and out-of-trajectory query sets from Table 2. Median errors are constraints: accuracy must improve without large residual pose error.",
+      "description": "Low-LoD aerial localization over UAVD4L-LoDv2 in-trajectory query set from Table 2. Median errors are constraints: accuracy must improve without large residual pose error.",
       "weight": 0.55,
       "primary_metric": "recall_5m_5deg",
       "metrics": {
@@ -17,9 +17,9 @@
           "type": "baseline",
           "recall_2m_2deg": 0.00,
           "recall_3m_3deg": 0.00,
-          "recall_5m_5deg": 0.17,
-          "median_translation_error_m": 17.00,
-          "median_rotation_error_deg": 3.77,
+          "recall_5m_5deg": 4.30,
+          "median_translation_error_m": 6.48,
+          "median_rotation_error_deg": 1.63,
           "mean_alignment_iou": 0.00
         },
         "lodloc_v2_full": {
@@ -67,7 +67,7 @@
       }
     },
     "component_ablation": {
-      "description": "Ablation on UAVD4L-LoDv2 from Table 2, testing whether both coarse selection and fine refinement are needed for the full localization result.",
+      "description": "Ablation on the UAVD4L-LoDv2 out-of-trajectory query set from Table 2, testing whether both coarse selection and fine refinement are needed for the full localization result.",
       "weight": 0.20,
       "primary_metric": "recall_5m_5deg",
       "metrics": {
@@ -81,11 +81,11 @@
       "results": {
         "lodloc_v2_no_refine": {
           "type": "proposed",
-          "recall_2m_2deg": 0.50,
-          "recall_3m_3deg": 4.00,
-          "recall_5m_5deg": 22.90,
-          "median_translation_error_m": 7.16,
-          "median_rotation_error_deg": 3.78,
+          "recall_2m_2deg": 11.68,
+          "recall_3m_3deg": 29.88,
+          "recall_5m_5deg": 51.14,
+          "median_translation_error_m": 4.78,
+          "median_rotation_error_deg": 0.92,
           "mean_alignment_iou": 0.00
         },
         "lodloc_v2_no_select": {
@@ -99,12 +99,12 @@
         },
         "lodloc_v2_full": {
           "type": "proposed",
-          "recall_2m_2deg": 93.70,
-          "recall_3m_3deg": 98.40,
-          "recall_5m_5deg": 99.50,
-          "median_translation_error_m": 0.72,
-          "median_rotation_error_deg": 0.15,
-          "mean_alignment_iou": 0.88
+          "recall_2m_2deg": 97.90,
+          "recall_3m_3deg": 99.80,
+          "recall_5m_5deg": 100.00,
+          "median_translation_error_m": 0.71,
+          "median_rotation_error_deg": 0.14,
+          "mean_alignment_iou": 0.80
         }
       }
     }

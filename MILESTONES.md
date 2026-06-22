@@ -21,5 +21,9 @@
 - Component ablations ran: no-refinement dropped to 0.0% / 20.83% / 50.0% recall, while no-selection reached 95.83% at all thresholds.
 - `python validate.py --compare` passes with the generated `scoring/scores.json`.
 
+### [2026-06-22 23:00] - core_claim_plus
+- Fixed incorrect paper-number transcriptions in `scoring/reference.json` for the Table 2 prior and out-of-trajectory component-ablation rows.
+- Re-ran `python validate.py --compare`; validation now passes under the stricter score-to-paper consistency checks.
+
 ## Stop Justification
 - Stopping at `core_claim_plus`: the core explicit silhouette-alignment localization claim is reproduced on the documented synthetic LoD1 substitute, including degraded-prior and component-ablation settings. Higher milestones would require the unavailable real UAVD4L-LoDv2 / Swiss-EPFLv2 benchmark data and learned SAM2 segmentation training pipeline.
