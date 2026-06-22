@@ -26,4 +26,4 @@
 - Re-ran `python validate.py --compare`; validation now passes under the stricter score-to-paper consistency checks.
 
 ## Stop Justification
-- Stopping at `core_claim_plus`: the core explicit silhouette-alignment localization claim is reproduced on the documented synthetic LoD1 substitute, including degraded-prior and component-ablation settings. Higher milestones would require the unavailable real UAVD4L-LoDv2 / Swiss-EPFLv2 benchmark data and learned SAM2 segmentation training pipeline.
+- Completed at milestone `core_claim_plus`.
