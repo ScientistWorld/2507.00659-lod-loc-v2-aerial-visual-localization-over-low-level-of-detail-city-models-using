@@ -16,4 +16,3 @@
 
 ## Stop Justification
 - Completed at milestone `secondary_claims`.
-- Higher milestones would require the real UAVD4L-LoDv2 / Swiss-EPFLv2 datasets and the learned SAM2 segmentation training stage, which are not bundled with the public paper materials.
