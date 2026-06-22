@@ -1,0 +1,124 @@
+# Overview
+
+- **Paper ID:** 2507.00659
+- **Title:** LoD-Loc v2: Aerial Visual Localization over Low Level-of-Detail City Models using Explicit Silhouette Alignment
+- **Domain:** Computer Vision / UAV Visual Localization
+- **TL;DR:** LoD-Loc v2 estimates aerial camera pose from a query image, a noisy prior pose, and lightweight low-LoD city models by aligning building silhouettes instead of relying on textured or high-detail 3D maps.
+
+## Short Summary
+
+The paper targets 4-DoF UAV localization over LoD1 city models, which are far more widely available, compact, and privacy-preserving than textured meshes or higher-LoD models. Its method extracts building silhouettes from the query image, searches a 4-DoF pose cost volume around the sensor prior using silhouette IoU, and refines the selected pose with multi-beam particle filtering. The authors introduce UAVD4L-LoDv2 and Swiss-EPFLv2, two LoD1 benchmark datasets covering 10.7 km^2 with real drone queries and pose annotations. Experiments report strong accuracy on LoD1 maps, improved performance on LoD2/LoD3 maps, and robustness to larger prior translation errors.
+
+## Key Results
+
+- On UAVD4L-LoDv2 LoD1, the full method reports 93.70 / 98.40 / 99.50% recall at 2m-2deg / 3m-3deg / 5m-5deg for in-trajectory queries and 97.90 / 99.80 / 100.00% for out-of-trajectory queries.
+- On Swiss-EPFLv2 LoD1, it reports 54.20 / 74.60 / 92.00% recall for in-place queries and 31.40 / 58.53 / 86.30% for out-of-place queries.
+- Under added UAVD4L-LoDv2 translation prior errors up to +/-200 m, LoD-Loc v2 remains above 90% at 2m-2deg in the reported settings, while prior LoD-Loc drops near zero.
+
+---
+
+# Problem Definition
+
+## Research Question
+
+Can a UAV estimate its absolute camera pose accurately using only a query image, a noisy onboard pose prior, and a lightweight georeferenced low-LoD city model? The gap is that many localization systems depend on textured reconstructions, satellite imagery, or high-LoD geometry, while widely available LoD1 city models contain only coarse building volumes and lack texture or fine structural detail.
+
+## Why It Matters
+
+Reliable localization from low-LoD maps would make urban UAV navigation practical in many more regions because LoD1 models are compact, broadly available, and expose less sensitive visual detail than textured maps. It also matters when GPS or other onboard priors are noisy but still provide an approximate starting pose.
+
+## Success Criteria
+
+A successful system returns accurate 4-DoF pose estimates, measured by recall under translation/rotation thresholds such as 2m-2deg, 3m-3deg, and 5m-5deg, plus low median translation and yaw errors. It should work on LoD1 geometry, generalize across routes or places, and remain useful when the prior pose has substantial translation error.
+
+---
+
+# Paper's Method
+
+## Key Contribution
+
+LoD-Loc v2 introduces an explicit silhouette-alignment framework for aerial localization over low-LoD city models. The core contribution is replacing the high-detail wireframe alignment used by prior LoD-Loc with building silhouette extraction, coarse pose-volume selection, and fine particle-filter refinement so the method can operate on LoD1 models.
+
+## Approach
+
+The problem is formulated as 4-DoF pose estimation, with translation `(x, y, z)` and yaw estimated while pitch and roll are taken from the sensor prior. The query image is passed through a SAM2-based U-like segmentation network to predict a binary building silhouette mask.
+
+For coarse pose selection, the method uniformly samples pose hypotheses around the prior pose in `x`, `y`, `z`, and yaw. For each hypothesis, the city model is rendered into a projected building silhouette, thresholded into a mask, and scored against the query mask by intersection-over-union. The hypothesis with the highest score in the 4D cost volume becomes the coarse pose.
+
+For fine pose estimation, LoD-Loc v2 applies particle filtering with multi-beam tracking. Candidate poses are repeatedly perturbed around current beams, rendered, scored by silhouette alignment, and resampled so the search concentrates around high-scoring regions before returning the final pose.
+
+## Main Claims
+
+Primary claim: explicit silhouette alignment enables accurate aerial localization over LoD1 city models, where texture-based and wireframe-based approaches are weak.
+
+Secondary claims:
+- The same framework improves localization on higher-LoD LoD2/LoD3 city models.
+- The method broadens the convergence basin and tolerates larger translation errors in the prior pose.
+- LoD1 city models preserve the practical advantages motivating the task: broad availability, small storage footprint, and reduced privacy exposure compared with textured 3D maps.
+
+---
+
+# Evaluation
+
+## Metrics
+
+- **Pose recall at thresholds:** percentage of queries whose translation error and yaw/rotation error are both below fixed thresholds, reported at 2m-2deg, 3m-3deg, and 5m-5deg. Higher is better.
+- **Median translation error:** median Euclidean position error in meters over evaluated queries. Lower is better.
+- **Median rotation/yaw error:** median orientation error in degrees over evaluated queries. Lower is better.
+- **Map-detail constraint:** results should be reported for LoD1 reference geometry when evaluating the paper's central claim, not only for high-LoD or textured maps.
+- **Prior-error robustness:** pose recall should be measured when the initial pose is perturbed by larger translation-error ranges. Higher recall under larger perturbations is better.
+
+## Baselines and Targets
+
+Reference baselines in the paper include the raw prior pose, texture-model pipelines using SIFT+NN, SuperPoint+SuperGlue, LoFTR, e-LoFTR, and RoMA, LoD-model baselines CAD-Loc and MC-Loc, and the original LoD-Loc.
+
+The headline LoD1 targets are the paper's full-system recalls on UAVD4L-LoDv2 and Swiss-EPFLv2. On UAVD4L-LoDv2, the reported full-system target is 93.70 / 98.40 / 99.50% for in-trajectory and 97.90 / 99.80 / 100.00% for out-of-trajectory at 2m-2deg / 3m-3deg / 5m-5deg. On Swiss-EPFLv2, the corresponding target is 54.20 / 74.60 / 92.00% for in-place and 31.40 / 58.53 / 86.30% for out-of-place.
+
+Constraint targets should include use of LoD1 models for the central benchmark and robustness to degraded priors. The paper reports UAVD4L-LoDv2 recall remaining high for added translation prior-error ranges from +/-30 m to +/-200 m.
+
+## Evaluation Protocol
+
+Evaluate on real drone query images with ground-truth poses and a georeferenced reference model. Report in-trajectory/in-place and out-of-trajectory/out-of-place splits separately when available, because route or place shift is part of the difficulty. Use the same camera calibration, prior-pose format, image preprocessing, and pose-error computation for every compared method.
+
+For the central claim, evaluate against LoD1 reference geometry. High-LoD LoD2/LoD3 evaluations are secondary generalization checks and should not replace the LoD1 benchmark. For prior robustness, apply the same perturbation protocol to all methods and report threshold recall at each perturbation range.
+
+---
+
+# Reproduction Log
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 15m | **GPU**: 0.0h
+
+<details>
+<summary>Progress Log</summary>
+
+<!-- Write your progress here -->
+
+</details>
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 31m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+### Iteration 1: gpt-5.5
+- **Milestone**: `none` | **Status**: error
+- **Working time**: 30m | **GPU**: 0.0h
+
+
+---
+
+# Reproduction Milestones
+
+**Current: none**
+
+## Stop Justification
+- Completed at milestone `none`.
