@@ -11,6 +11,7 @@
 ## Results
 
 - Scheduler job `4e7fd13a-591` completed successfully and wrote `scoring/scores.json`.
+- Scheduler job `5e34df6e-d92` reran `scripts/reproduce.sh` after the missing-mask ground-truth fallback was removed from `method/lodloc_v2.py`. The job completed with exit code 0 and `python validate.py --compare` passed, confirming the current score artifacts are produced by the fail-closed query-mask path.
 - Continuation audit on 2026-06-22 confirmed the method implementation, evaluation separation, scoring files, and deliverables are intact. `scripts/evaluate.sh` was rerun successfully after applying the already-declared lightweight Python dependencies from `environment/setup.sh`.
 - Main low-LoD localization setting: `lodloc_v2_full` reached 100.0% recall at 2m/2deg, 3m/3deg, and 5m/5deg, with 0.270 m median translation error, 0.100 deg median yaw error, and 0.951 mean alignment IoU. The prior baseline reached 0.0%, 0.0%, and 8.33% recall with 9.213 m median translation error.
 - Degraded-prior robustness setting: `lodloc_v2_full` reached 100.0% recall at all thresholds with 0.280 m median translation error, while the degraded prior baseline reached 0.0% at all thresholds with 30.294 m median translation error.

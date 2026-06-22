@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 0
-test: true
+test: false
 milestone: core_claim_plus
-notes: "CPU test rerun of scripts/reproduce.sh after removing a ground-truth mask fallback from method/lodloc_v2.py. Expected result: full synthetic LoD1 reproduction and validate.py --compare pass with the existing core_claim_plus score structure."
+notes: "Continuation audit complete. Post-fix scheduler job 5e34df6e-d92 reran scripts/reproduce.sh successfully and validate.py --compare passed. Final milestone remains core_claim_plus because the explicit silhouette-alignment localization stages are reproduced on a synthetic LoD1 benchmark with ablations and degraded-prior robustness, while the paper's learned SAM2 segmentation stage is documented as out of scope."

@@ -22,3 +22,8 @@
 - Added and scored additional settings: degraded-prior convergence and component ablations for no-refine and no-select variants.
 - Confirmed evaluation separation: `eval/` and `data/` do not import from `method/`, and evaluation reads prediction artifacts rather than rerunning the method.
 - Documented deviations from the paper: real UAVD4L-LoDv2/Swiss-EPFLv2 data and trained SAM2 segmentation weights are unavailable, so this gym validates the explicit silhouette-alignment localization stages on a deterministic synthetic LoD1 substitute.
+
+### [2026-06-22 23:52] - core_claim_plus
+- Audited the continuation workspace and kept the milestone at `core_claim_plus` rather than restoring `secondary_claims`, because the learned SAM2 segmentation stage is not reproduced.
+- Removed a potential ground-truth leakage fallback from the method: missing query masks now fail closed instead of being rendered from ground-truth poses.
+- Scheduler job `5e34df6e-d92` reran the full reproduction after that fix and passed `python validate.py --compare`.
