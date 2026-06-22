@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
+action: pending
+gpus: 1
 test: false
-milestone: secondary_claims
-notes: "Continuation audit verified the implementation, evaluator separation, standalone evaluation path, and scored results. The workspace reproduces the core LoD1 silhouette-alignment claim plus secondary degraded-prior robustness and component-ablation claims on the packaged benchmark substitute."
+milestone: core_claim_plus
+notes: ""
