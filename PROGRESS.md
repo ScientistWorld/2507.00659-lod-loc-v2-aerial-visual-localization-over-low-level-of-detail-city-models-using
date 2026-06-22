@@ -9,20 +9,22 @@
 
 ## Results
 
-- No reproduced scores yet. A CPU test job is being submitted to run `scripts/reproduce.sh` and write `scoring/scores.json`.
-- Continuing-agent audit on 2026-06-22 confirmed that `python validate.py` passes, but the workspace still lacks `scoring/scores.json`; only a partial method mask artifact is present under `outputs/`.
+- Scheduler job `4e7fd13a-591` completed successfully and wrote `scoring/scores.json`.
+- Main low-LoD localization setting: `lodloc_v2_full` reached 100.0% recall at 2m/2deg, 3m/3deg, and 5m/5deg, with 0.270 m median translation error, 0.100 deg median yaw error, and 0.951 mean alignment IoU. The prior baseline reached 0.0%, 0.0%, and 8.33% recall with 9.213 m median translation error.
+- Degraded-prior robustness setting: `lodloc_v2_full` reached 100.0% recall at all thresholds with 0.280 m median translation error, while the degraded prior baseline reached 0.0% at all thresholds with 30.294 m median translation error.
+- Component ablation: removing refinement dropped recall to 0.0% / 20.83% / 50.0%; removing coarse selection reached 95.83% at all thresholds; the full method reached 100.0% at all thresholds.
+- `python validate.py --compare` passes.
 
 ## Remaining
 
-- Run the full compact pipeline in the compute container.
-- Inspect `scoring/scores.json` and compare against the prior baseline.
-- If the method does not beat the prior on the primary metrics, adjust the benchmark difficulty or search hyperparameters while preserving the paper's algorithm.
+- Higher milestones would require either the real UAVD4L-LoDv2 / Swiss-EPFLv2 benchmark files or a substantially broader substitute benchmark.
+- The learned SAM2-based segmentation stage from the paper remains outside this compact reproduction; this environment validates the explicit silhouette rendering, scoring, coarse selection, and particle-refinement localization stages.
 
 ## Issues
 
 - The public upstream repository does not bundle the released LoD1 datasets or trained segmentation weights. Its README also states that public code substitutes Blender rendering for the OSG renderer described in the paper.
-- A local login-node sanity run was stopped after it exceeded a short interactive check window; the pipeline will be run through the scheduler instead.
-- Because scoring has not completed yet, the current milestone remains `none` despite the implementation being present.
+- A local login-node sanity run was stopped after it exceeded a short interactive check window; the full pipeline was subsequently run through the scheduler successfully.
+- The compact synthetic benchmark is easier than the real UAV benchmarks: the method reaches perfect recall. The prior baseline and ablations still leave clear room between raw priors, incomplete variants, and the full explicit-alignment pipeline, so the environment distinguishes the core method from trivial baselines.
 
 ## Deviations from Paper
 

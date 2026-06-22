@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
+action: done
 gpus: 0
-test: true
-milestone: none
-notes: "Continuing-agent audit found no completed scores yet. Run scripts/reproduce.sh on a CPU test node to generate LoD-Loc v2 method outputs, baselines, ablations, degraded-prior scores, and scoring/scores.json."
+test: false
+milestone: core_claim_plus
+notes: "Reproduced the core explicit silhouette-alignment localization claim on the compact LoD1 substitute benchmark, including degraded-prior robustness and component ablations. validate.py --compare passes with scoring/scores.json."
