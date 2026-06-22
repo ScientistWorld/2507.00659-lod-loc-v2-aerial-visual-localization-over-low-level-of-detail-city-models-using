@@ -4,5 +4,5 @@
 action: done
 gpus: 0
 test: false
-milestone: core_claim_plus
-notes: "Validated LoD-Loc v2 explicit silhouette alignment on the packaged LoD1 benchmark substitute, including main low-LoD localization, degraded-prior robustness, and component ablations. Higher milestones would require the real released datasets and learned SAM2 segmentation training assets."
+milestone: secondary_claims
+notes: "Continuation audit verified the implementation, evaluator separation, standalone evaluation path, and scored results. The workspace reproduces the core LoD1 silhouette-alignment claim plus secondary degraded-prior robustness and component-ablation claims on the packaged benchmark substitute."

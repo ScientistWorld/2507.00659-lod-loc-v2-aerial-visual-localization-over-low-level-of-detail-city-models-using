@@ -10,6 +10,7 @@
 ## Results
 
 - Scheduler job `4e7fd13a-591` completed successfully and wrote `scoring/scores.json`.
+- Continuation audit on 2026-06-22 confirmed the method implementation, evaluation separation, scoring files, and deliverables are intact. `scripts/evaluate.sh` was rerun successfully after applying the already-declared lightweight Python dependencies from `environment/setup.sh`.
 - Main low-LoD localization setting: `lodloc_v2_full` reached 100.0% recall at 2m/2deg, 3m/3deg, and 5m/5deg, with 0.270 m median translation error, 0.100 deg median yaw error, and 0.951 mean alignment IoU. The prior baseline reached 0.0%, 0.0%, and 8.33% recall with 9.213 m median translation error.
 - Degraded-prior robustness setting: `lodloc_v2_full` reached 100.0% recall at all thresholds with 0.280 m median translation error, while the degraded prior baseline reached 0.0% at all thresholds with 30.294 m median translation error.
 - Component ablation: removing refinement dropped recall to 0.0% / 20.83% / 50.0%; removing coarse selection reached 95.83% at all thresholds; the full method reached 100.0% at all thresholds.
