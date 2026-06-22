@@ -4,6 +4,7 @@
 
 - Paper analysis and briefing files are in place.
 - `method/lodloc_v2.py` implements the core explicit-silhouette-alignment localization pipeline: render LoD1 building masks for 4-DoF pose hypotheses, score by IoU, select the best coarse pose, and refine with multi-beam particle filtering over translation and yaw.
+- Query-side silhouette masks are required inputs; missing masks now raise an error instead of falling back to rendering from ground-truth poses.
 - `baseline/prior_pose.py` provides a prior-only baseline for both normal and degraded-prior settings.
 - `eval/evaluate_lod.py` is method-agnostic and reads prediction artifacts rather than rerunning the method.
 
@@ -26,6 +27,7 @@
 
 - The public upstream repository does not bundle the released LoD1 datasets or trained segmentation weights. Its README also states that public code substitutes Blender rendering for the OSG renderer described in the paper.
 - A local login-node sanity run was stopped after it exceeded a short interactive check window; the full pipeline was subsequently run through the scheduler successfully.
+- A follow-up audit found and removed a potential ground-truth leakage fallback in `method/lodloc_v2.py`: if a query mask was missing, the method previously rendered one from `gt_pose`. Existing scored synthetic queries already had masks, but the method now fails closed on missing masks.
 - The compact synthetic benchmark is easier than the real UAV benchmarks: the method reaches perfect recall. The prior baseline and ablations still leave clear room between raw priors, incomplete variants, and the full explicit-alignment pipeline, so the environment distinguishes the core method from trivial baselines.
 
 ## Deviations from Paper

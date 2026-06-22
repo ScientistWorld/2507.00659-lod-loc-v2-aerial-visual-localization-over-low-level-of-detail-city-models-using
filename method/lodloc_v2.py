@@ -137,14 +137,15 @@ def mask_iou(a: np.ndarray, b: np.ndarray) -> float:
 
 def load_query_mask(query: dict, mask_dir: Path, scene: dict, camera: Camera) -> np.ndarray:
     mask_path = query.get("mask")
-    if mask_path:
-        path = Path(mask_path)
-        if not path.is_absolute():
-            path = mask_dir / path
-        if path.exists():
-            img = Image.open(path).convert("L").resize((camera.width, camera.height))
-            return np.asarray(img, dtype=np.uint8) > 127
-    return render_mask(scene, pose_array(query["gt_pose"]), camera)
+    if not mask_path:
+        raise ValueError(f"Query {query.get('id', '<unknown>')} does not provide a silhouette mask")
+    path = Path(mask_path)
+    if not path.is_absolute():
+        path = mask_dir / path
+    if not path.exists():
+        raise FileNotFoundError(f"Missing query silhouette mask for {query.get('id', '<unknown>')}: {path}")
+    img = Image.open(path).convert("L").resize((camera.width, camera.height))
+    return np.asarray(img, dtype=np.uint8) > 127
 
 
 def sample_axis(center: float, radius: float, count: int) -> np.ndarray:

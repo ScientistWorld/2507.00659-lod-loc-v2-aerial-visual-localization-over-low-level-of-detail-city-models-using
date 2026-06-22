@@ -4,5 +4,21 @@
 
 ## Progress Log
 
-## Stop Justification
-- Completed at milestone `core_claim_plus`.
+### [2026-06-22 22:16] - none
+- Started from a partially initialized workspace for paper 2507.00659.
+- Read the LoD-Loc v2 paper markdown and identified the core method: query building silhouettes, LoD silhouette rendering, 4-DoF IoU cost-volume selection, and multi-beam particle-filter refinement.
+
+### [2026-06-22 22:35] - method_runs
+- Implemented a compact LoD1-box renderer and explicit silhouette-alignment method in `method/lodloc_v2.py`.
+- Added deterministic synthetic LoD1 scene/query generation, a prior-pose baseline, and method-agnostic evaluation over prediction artifacts.
+- The method runs end-to-end on the synthetic benchmark and writes prediction JSON plus rendered masks.
+
+### [2026-06-22 22:54] - core_claim
+- Ran the full pipeline through scheduler job `4e7fd13a-591`.
+- The full LoD-Loc v2 pipeline substantially outperformed the raw prior baseline on the low-LoD localization setting.
+- `scripts/evaluate.sh` wrote `scoring/scores.json`, and `python validate.py --compare` passed.
+
+### [2026-06-22 23:04] - core_claim_plus
+- Added and scored additional settings: degraded-prior convergence and component ablations for no-refine and no-select variants.
+- Confirmed evaluation separation: `eval/` and `data/` do not import from `method/`, and evaluation reads prediction artifacts rather than rerunning the method.
+- Documented deviations from the paper: real UAVD4L-LoDv2/Swiss-EPFLv2 data and trained SAM2 segmentation weights are unavailable, so this gym validates the explicit silhouette-alignment localization stages on a deterministic synthetic LoD1 substitute.
