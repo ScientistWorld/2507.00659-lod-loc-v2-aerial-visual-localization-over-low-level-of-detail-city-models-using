@@ -156,6 +156,13 @@ def make_queries(scene: dict, out_dir: Path, count: int = 24) -> dict:
         prior[:2] += rng.normal(0.0, 7.5, size=2)
         prior[2] += rng.normal(0.0, 2.0)
         prior[3] = wrap_deg(prior[3] + rng.normal(0.0, 3.0))
+        prior_large = gt.copy()
+        angle = rng.uniform(-math.pi, math.pi)
+        radius_large = rng.uniform(24.0, 34.0)
+        prior_large[0] += radius_large * math.cos(angle)
+        prior_large[1] += radius_large * math.sin(angle)
+        prior_large[2] += rng.normal(0.0, 4.0)
+        prior_large[3] = wrap_deg(prior_large[3] + rng.normal(0.0, 4.0))
         gt_mask = render_mask(scene, gt)
         query_mask = degrade_mask(gt_mask, rng)
         qid = f"q{i:03d}"
@@ -176,6 +183,12 @@ def make_queries(scene: dict, out_dir: Path, count: int = 24) -> dict:
                     "y": float(prior[1]),
                     "z": float(prior[2]),
                     "yaw_deg": float(prior[3]),
+                },
+                "prior_pose_large": {
+                    "x": float(prior_large[0]),
+                    "y": float(prior_large[1]),
+                    "z": float(prior_large[2]),
+                    "yaw_deg": float(prior_large[3]),
                 },
             }
         )
@@ -199,7 +212,8 @@ def main() -> None:
         "# Synthetic LoD Benchmark\n\n"
         "This tracked dataset is a compact substitute for the unreleased LoD-Loc v2 "
         "benchmark data. It contains LoD1-style box buildings, noisy prior poses, "
-        "ground-truth poses, and query building masks with mild segmentation noise.\n\n"
+        "larger degraded priors for convergence testing, ground-truth poses, and "
+        "query building masks with mild segmentation noise.\n\n"
         f"Metadata: `{json.dumps(meta, sort_keys=True)}`\n",
         encoding="utf-8",
     )

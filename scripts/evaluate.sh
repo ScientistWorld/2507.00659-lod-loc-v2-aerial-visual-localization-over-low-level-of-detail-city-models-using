@@ -30,12 +30,16 @@ runs=()
 
 if [ -f outputs/prior/predictions.json ]; then
   runs+=(--run uavd4l_lodv2_low_lod prior outputs/prior/predictions.json)
-  runs+=(--run convergence_large_prior_error prior outputs/prior/predictions.json)
+fi
+if [ -f outputs/prior_large/predictions.json ]; then
+  runs+=(--run convergence_large_prior_error prior outputs/prior_large/predictions.json)
 fi
 if [ -f outputs/lodloc_v2_full/predictions.json ]; then
   runs+=(--run uavd4l_lodv2_low_lod lodloc_v2_full outputs/lodloc_v2_full/predictions.json)
-  runs+=(--run convergence_large_prior_error lodloc_v2_full outputs/lodloc_v2_full/predictions.json)
   runs+=(--run component_ablation lodloc_v2_full outputs/lodloc_v2_full/predictions.json)
+fi
+if [ -f outputs/lodloc_v2_large_prior/predictions.json ]; then
+  runs+=(--run convergence_large_prior_error lodloc_v2_full outputs/lodloc_v2_large_prior/predictions.json)
 fi
 if [ -f outputs/lodloc_v2_no_refine/predictions.json ]; then
   runs+=(--run component_ablation lodloc_v2_no_refine outputs/lodloc_v2_no_refine/predictions.json)

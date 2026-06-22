@@ -22,4 +22,8 @@ python data/generate_synthetic_lod.py
 python baseline/prior_pose.py \
   --queries data/synthetic_lod/queries.json \
   --output-dir outputs/prior
+python baseline/prior_pose.py \
+  --queries data/synthetic_lod/queries.json \
+  --output-dir outputs/prior_large \
+  --prior-field prior_pose_large
 bash scripts/method.sh

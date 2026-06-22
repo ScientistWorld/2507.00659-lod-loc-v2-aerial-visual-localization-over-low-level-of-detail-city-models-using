@@ -228,7 +228,7 @@ def run(args: argparse.Namespace) -> None:
 
     for idx, query in enumerate(queries):
         qid = query["id"]
-        prior = pose_array(query["prior_pose"])
+        prior = pose_array(query[args.prior_field])
         query_mask = load_query_mask(query, Path(args.mask_dir), scene, camera)
         start_pose = prior
         coarse_score = mask_iou(query_mask, render_mask(scene, prior, camera))
@@ -277,6 +277,7 @@ def build_argparser() -> argparse.ArgumentParser:
     parser.add_argument("--mask-dir", default="data/synthetic_lod")
     parser.add_argument("--output-dir", default="outputs/lodloc_v2")
     parser.add_argument("--variant", choices=["full", "no_select", "no_refine"], default="full")
+    parser.add_argument("--prior-field", default="prior_pose")
     parser.add_argument("--width", type=int, default=301)
     parser.add_argument("--height", type=int, default=224)
     parser.add_argument("--fov-deg", type=float, default=64.0)
