@@ -3,4 +3,4 @@
 action: submit
 gpus: 0
 test: false
-notes: "Run evaluate_train.sh and evaluate_test.sh against existing final prediction artifacts; populate scores_train.json and scores_test.json."
+notes: "Re-run train/test scoring after adding calibrated recall_0_5m_0_25deg primary metric to avoid broad-threshold saturation."

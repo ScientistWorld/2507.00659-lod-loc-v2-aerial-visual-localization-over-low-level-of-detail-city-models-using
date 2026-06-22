@@ -3,8 +3,9 @@
     "uavd4l_lodv2_low_lod": {
       "description": "Low-LoD aerial localization over UAVD4L-LoDv2 in-trajectory query set from Table 2. Median errors are constraints: accuracy must improve without large residual pose error.",
       "weight": 0.55,
-      "primary_metric": "recall_5m_5deg",
+      "primary_metric": "recall_0_5m_0_25deg",
       "metrics": {
+        "recall_0_5m_0_25deg": {"higher_is_better": true, "coefficient": 0.9, "description": "High-precision pose recall that stays below saturation on the current reproduction while preserving the paper's localization objective."},
         "recall_1m_1deg": {"higher_is_better": true, "coefficient": 0.35, "description": "Strict pose recall that catches methods tuned only to the looser headline threshold."},
         "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5, "description": "Tight localization recall under the paper's standard pose-threshold family."},
         "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7, "description": "Intermediate localization recall that reduces sensitivity to a single threshold."},
@@ -39,8 +40,9 @@
     "convergence_large_prior_error": {
       "description": "Convergence basin under added translation prior errors on UAVD4L-LoDv2 from Table 4. This captures the paper's robustness claim under degraded priors.",
       "weight": 0.25,
-      "primary_metric": "recall_5m_5deg",
+      "primary_metric": "recall_0_5m_0_25deg",
       "metrics": {
+        "recall_0_5m_0_25deg": {"higher_is_better": true, "coefficient": 0.9, "description": "High-precision pose recall under degraded priors, calibrated to avoid broad-threshold saturation."},
         "recall_1m_1deg": {"higher_is_better": true, "coefficient": 0.35, "description": "Strict pose recall under degraded priors, catching brittle refinements that only recover coarse accuracy."},
         "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5, "description": "Tight localization recall when the initial translation prior is substantially noisier."},
         "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7, "description": "Intermediate robustness recall that reduces sensitivity to a single success threshold."},
@@ -75,8 +77,9 @@
     "component_ablation": {
       "description": "Ablation on the UAVD4L-LoDv2 out-of-trajectory query set from Table 2, testing whether both coarse selection and fine refinement are needed for the full localization result.",
       "weight": 0.20,
-      "primary_metric": "recall_5m_5deg",
+      "primary_metric": "recall_0_5m_0_25deg",
       "metrics": {
+        "recall_0_5m_0_25deg": {"higher_is_better": true, "coefficient": 0.9, "description": "High-precision ablation recall that separates partial variants even when broad thresholds saturate."},
         "recall_1m_1deg": {"higher_is_better": true, "coefficient": 0.35, "description": "Strict pose recall for separating full methods from partial ablations."},
         "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5, "description": "Tight localization recall for the ablation comparison."},
         "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7, "description": "Intermediate localization recall for the ablation comparison."},
