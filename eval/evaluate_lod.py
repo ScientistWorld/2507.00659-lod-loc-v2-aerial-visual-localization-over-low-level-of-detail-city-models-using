@@ -63,11 +63,15 @@ def evaluate_one(queries: dict, prediction_path: Path, data_root: Path, output_r
         return float(np.mean((trans <= max_t) & (yaw <= max_r)) * 100.0)
 
     return {
+        "recall_0_5m_0_25deg": recall(0.5, 0.25),
+        "recall_1m_1deg": recall(1.0, 1.0),
         "recall_2m_2deg": recall(2.0, 2.0),
         "recall_3m_3deg": recall(3.0, 3.0),
         "recall_5m_5deg": recall(5.0, 5.0),
         "median_translation_error_m": float(np.median(trans)),
         "median_rotation_error_deg": float(np.median(yaw)),
+        "p90_translation_error_m": float(np.percentile(trans, 90.0)),
+        "p90_rotation_error_deg": float(np.percentile(yaw, 90.0)),
         "mean_alignment_iou": float(np.mean(ious)) if ious else 0.0,
     }
 

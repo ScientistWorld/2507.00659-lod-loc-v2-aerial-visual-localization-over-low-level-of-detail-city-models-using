@@ -1,7 +1,7 @@
 # The system reads this file after the turn ends.
 # Do NOT sleep, poll, or wait.
-action: done
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: core_claim_plus
-notes: "Packager audit complete: scripts/download.sh is dependency-free and verifies the tracked synthetic benchmark required by the method."
+notes: "CPU smoke job: rerun the full LoD-Loc v2 synthetic reproduction and refresh scores.json with the expanded strict-recall and tail-error metrics."
