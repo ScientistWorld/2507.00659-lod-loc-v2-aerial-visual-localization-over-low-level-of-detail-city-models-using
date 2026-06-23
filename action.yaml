@@ -1,6 +1,6 @@
 # The system reads this file after the turn ends.
 # Do NOT sleep, poll, or wait.
-action: submit
+action: done
 gpus: 0
 test: false
-notes: "Re-run train/test scoring after adding calibrated recall_0_5m_0_25deg primary metric to avoid broad-threshold saturation."
+notes: "Deterministic sha256 half split; 70 train metrics, 70 test metrics; full primary recall train/test: main 91.7/75.0, robustness 75.0/83.3, ablation 91.7/75.0; broad recalls still saturate for full but calibrated primary/error metrics provide non-ceiling signal."
