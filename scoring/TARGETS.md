@@ -12,6 +12,6 @@ Tests whether pose accuracy remains strong when the initial pose prior is degrad
 - **How to run**: run the same method with `prior_pose_large`, then evaluate the resulting predictions through `scripts/evaluate.sh`.
 
 ## Ablation: component_ablation
-Tests whether the main performance comes from the full coarse-to-fine pose estimation pipeline rather than from a single stage or the raw prior.
-- **Metric**: recall_2m_2deg, recall_3m_3deg, recall_5m_5deg, median_translation_error_m, median_rotation_error_deg, and mean_alignment_iou
-- **How to run**: compare `lodloc_v2_full`, `lodloc_v2_no_refine`, and `lodloc_v2_no_select` on the same LoD1 split using `scripts/method.sh`.
+Tests whether the complete localization system improves over incomplete variants and the raw prior.
+- **Metric**: recall_2m_2deg, recall_3m_3deg, recall_5m_5deg, median_translation_error_m, median_rotation_error_deg, and tail pose errors
+- **How to run**: compare all available prediction artifacts for the same LoD1 split using `scripts/evaluate.sh`.
