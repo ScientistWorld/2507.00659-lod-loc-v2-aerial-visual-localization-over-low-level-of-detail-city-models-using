@@ -1,7 +1,7 @@
 # The system reads this file after the turn ends.
 # Do NOT sleep, poll, or wait.
-action: done
+action: submit
 gpus: 0
-test: false
+test: true
 milestone: core_claim_plus
-notes: "Final verification passed: scoring contract refreshed, method-agnostic docs tightened, and gym is ready with synthetic-data limitations documented."
+notes: "CPU smoke job: rerun scripts/reproduce.sh plus train/test evaluators after weighted PF, fine-rendering, evaluator, and scoring fixes."

@@ -3,7 +3,7 @@
 ## What Works
 
 - Paper analysis and briefing files are in place.
-- `method/lodloc_v2.py` implements the core explicit-silhouette-alignment localization pipeline: render LoD1 building masks for 4-DoF pose hypotheses, score by IoU, select the best coarse pose, and refine with multi-beam particle filtering over translation and yaw.
+- `method/lodloc_v2.py` implements the core explicit-silhouette-alignment localization pipeline: render LoD1 building masks for 4-DoF pose hypotheses, score by IoU, select the best coarse pose, and refine with weighted multi-beam particle filtering over translation and yaw.
 - Query-side silhouette masks are required inputs; missing masks now raise an error instead of falling back to rendering from ground-truth poses.
 - `baseline/prior_pose.py` provides a prior-only baseline for both normal and degraded-prior settings.
 - `eval/evaluate_lod.py` is method-agnostic and reads prediction artifacts rather than rerunning the method.
@@ -18,6 +18,7 @@
 - Component ablation: removing refinement dropped recall to 0.0% / 20.83% / 50.0%; removing coarse selection reached 95.83% at all thresholds; the full method reached 100.0% at all thresholds.
 - `python validate.py --compare` passes.
 - A stricter validation pass initially flagged two score-to-paper consistency gaps. Re-reading Table 2 showed that `reference.json` had incorrect transcriptions for the main prior row and the component-ablation comparison split; those paper reference values have been corrected and validation now passes.
+- Continuation audit on 2026-06-23 rechecked the implementation against the paper's core localization stages, switched refinement to weighted particle resampling with a separate 602x448 fine-rendering stage, corrected paper-reference scoring rows, and verified `python validate.py --compare` locally. A CPU test job is being submitted to rerun the complete packaged reproduction path in the scheduler container.
 
 ## Remaining
 
@@ -30,6 +31,7 @@
 - A local login-node sanity run was stopped after it exceeded a short interactive check window; the full pipeline was subsequently run through the scheduler successfully.
 - A follow-up audit found and removed a potential ground-truth leakage fallback in `method/lodloc_v2.py`: if a query mask was missing, the method previously rendered one from `gt_pose`. Existing scored synthetic queries already had masks, but the method now fails closed on missing masks.
 - The compact synthetic benchmark is easier than the real UAV benchmarks: the method reaches perfect recall. The prior baseline and ablations still leave clear room between raw priors, incomplete variants, and the full explicit-alignment pipeline, so the environment distinguishes the core method from trivial baselines.
+- The learned SAM2 segmentation module is still the main missing paper component. The current query masks represent the predicted silhouette input to the explicit-alignment stages rather than a trained image-to-mask network.
 
 ## Deviations from Paper
 

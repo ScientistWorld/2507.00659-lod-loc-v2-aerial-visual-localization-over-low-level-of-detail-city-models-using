@@ -27,26 +27,43 @@ cd /home/user
 mkdir -p scoring
 
 runs=()
+declare -A claimed=()
 
-if [ -f outputs/prior/predictions.json ]; then
-  runs+=(--run uavd4l_lodv2_low_lod prior outputs/prior/predictions.json)
-fi
-if [ -f outputs/prior_large/predictions.json ]; then
-  runs+=(--run convergence_large_prior_error prior outputs/prior_large/predictions.json)
-fi
-if [ -f outputs/lodloc_v2_full/predictions.json ]; then
-  runs+=(--run uavd4l_lodv2_low_lod lodloc_v2_full outputs/lodloc_v2_full/predictions.json)
-  runs+=(--run component_ablation lodloc_v2_full outputs/lodloc_v2_full/predictions.json)
-fi
-if [ -f outputs/lodloc_v2_large_prior/predictions.json ]; then
-  runs+=(--run convergence_large_prior_error lodloc_v2_full outputs/lodloc_v2_large_prior/predictions.json)
-fi
-if [ -f outputs/lodloc_v2_no_refine/predictions.json ]; then
-  runs+=(--run component_ablation lodloc_v2_no_refine outputs/lodloc_v2_no_refine/predictions.json)
-fi
-if [ -f outputs/lodloc_v2_no_select/predictions.json ]; then
-  runs+=(--run component_ablation lodloc_v2_no_select outputs/lodloc_v2_no_select/predictions.json)
-fi
+add_run() {
+  local experiment="$1"
+  local method="$2"
+  local path="$3"
+  if [ -f "$path" ]; then
+    runs+=(--run "$experiment" "$method" "$path")
+    claimed["$path"]=1
+  fi
+}
+
+add_run uavd4l_lodv2_low_lod prior outputs/prior/predictions.json
+add_run convergence_large_prior_error prior outputs/prior_large/predictions.json
+add_run uavd4l_lodv2_low_lod lodloc_v2_full outputs/lodloc_v2_full/predictions.json
+add_run component_ablation lodloc_v2_full outputs/lodloc_v2_full/predictions.json
+add_run convergence_large_prior_error lodloc_v2_full outputs/lodloc_v2_large_prior/predictions.json
+add_run component_ablation lodloc_v2_no_refine outputs/lodloc_v2_no_refine/predictions.json
+add_run component_ablation lodloc_v2_no_select outputs/lodloc_v2_no_select/predictions.json
+
+for pred_path in outputs/*/predictions.json; do
+  [ -f "$pred_path" ] || continue
+  if [ -n "${claimed[$pred_path]:-}" ]; then
+    continue
+  fi
+  output_name="$(basename "$(dirname "$pred_path")")"
+  if [ "$output_name" = "prior_large" ]; then
+    method_name="prior"
+    add_run convergence_large_prior_error "$method_name" "$pred_path"
+  elif [[ "$output_name" == *_large_prior ]]; then
+    method_name="${output_name%_large_prior}"
+    add_run convergence_large_prior_error "$method_name" "$pred_path"
+  else
+    add_run uavd4l_lodv2_low_lod "$output_name" "$pred_path"
+    add_run component_ablation "$output_name" "$pred_path"
+  fi
+done
 
 if [ "${#runs[@]}" -eq 0 ]; then
   echo "No prediction files found under outputs/." >&2

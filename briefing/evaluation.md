@@ -16,8 +16,14 @@ The headline LoD1 targets are the paper's full-system recalls on UAVD4L-LoDv2 an
 
 Constraint targets should include use of LoD1 models for the central benchmark and robustness to degraded priors. The paper reports UAVD4L-LoDv2 recall remaining high for added translation prior-error ranges from +/-30 m to +/-200 m.
 
+## Current Gym Scope
+
+The released paper and upstream repository do not provide the real UAVD4L-LoDv2 / Swiss-EPFLv2 data files or trained SAM2 segmentation weights in this workspace. This reproduction therefore scores a deterministic synthetic LoD1 box-city substitute under `data/synthetic_lod/`. The scored gym covers the UAVD4L-style low-LoD localization target, a `Delta=30` degraded-prior setting, and component ablations. Swiss-EPFLv2, LoD2/LoD3 generalization, and segmentation-module ablations are paper context and higher-milestone targets, but they are not currently scored.
+
 ## Evaluation Protocol
 
 Evaluate on real drone query images with ground-truth poses and a georeferenced reference model. Report in-trajectory/in-place and out-of-trajectory/out-of-place splits separately when available, because route or place shift is part of the difficulty. Use the same camera calibration, prior-pose format, image preprocessing, and pose-error computation for every compared method.
 
 For the central claim, evaluate against LoD1 reference geometry. High-LoD LoD2/LoD3 evaluations are secondary generalization checks and should not replace the LoD1 benchmark. For prior robustness, apply the same perturbation protocol to all methods and report threshold recall at each perturbation range.
+
+For this packaged gym, `scripts/evaluate.sh` evaluates prediction artifacts against the synthetic substitute. Future agents should keep the same artifact format and should not use test ground-truth poses or higher-detail reference assets to improve scores.

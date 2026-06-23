@@ -23,8 +23,15 @@
           "recall_3m_3deg": 0.00,
           "recall_5m_5deg": 4.30,
           "median_translation_error_m": 6.48,
-          "median_rotation_error_deg": 1.63,
-          "mean_alignment_iou": 0.00
+          "median_rotation_error_deg": 1.63
+        },
+        "lodloc": {
+          "type": "baseline",
+          "recall_2m_2deg": 49.56,
+          "recall_3m_3deg": 71.82,
+          "recall_5m_5deg": 89.09,
+          "median_translation_error_m": 3.32,
+          "median_rotation_error_deg": 1.48
         },
         "lodloc_v2_full": {
           "type": "proposed",
@@ -32,13 +39,12 @@
           "recall_3m_3deg": 98.40,
           "recall_5m_5deg": 99.50,
           "median_translation_error_m": 0.72,
-          "median_rotation_error_deg": 0.15,
-          "mean_alignment_iou": 0.88
+          "median_rotation_error_deg": 0.15
         }
       }
     },
     "convergence_large_prior_error": {
-      "description": "Convergence basin under added translation prior errors on UAVD4L-LoDv2 from Table 4. This captures the paper's robustness claim under degraded priors.",
+      "description": "Convergence basin under added +/-30 m translation prior errors on UAVD4L-LoDv2 in-trajectory queries from Table 4. This captures the paper's first robustness setting; larger deltas are documented but not scored in this compact reproduction.",
       "weight": 0.25,
       "primary_metric": "median_rotation_error_deg",
       "metrics": {
@@ -60,8 +66,7 @@
           "recall_3m_3deg": 0.00,
           "recall_5m_5deg": 0.17,
           "median_translation_error_m": 30.00,
-          "median_rotation_error_deg": 3.77,
-          "mean_alignment_iou": 0.00
+          "median_rotation_error_deg": 3.77
         },
         "lodloc_v2_full": {
           "type": "proposed",
@@ -69,8 +74,7 @@
           "recall_3m_3deg": 97.10,
           "recall_5m_5deg": 98.50,
           "median_translation_error_m": 0.72,
-          "median_rotation_error_deg": 0.15,
-          "mean_alignment_iou": 0.88
+          "median_rotation_error_deg": 0.15
         }
       }
     },
@@ -91,14 +95,21 @@
         "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.0, "description": "Diagnostic overlap between query and predicted visible-building masks; not scored because ablation quality is judged by pose accuracy and error tails."}
       },
       "results": {
+        "prior": {
+          "type": "baseline",
+          "recall_2m_2deg": 0.00,
+          "recall_3m_3deg": 0.00,
+          "recall_5m_5deg": 0.36,
+          "median_translation_error_m": 11.10,
+          "median_rotation_error_deg": 0.92
+        },
         "lodloc_v2_no_refine": {
           "type": "proposed",
           "recall_2m_2deg": 11.68,
           "recall_3m_3deg": 29.88,
           "recall_5m_5deg": 51.14,
           "median_translation_error_m": 4.78,
-          "median_rotation_error_deg": 0.92,
-          "mean_alignment_iou": 0.00
+          "median_rotation_error_deg": 0.92
         },
         "lodloc_v2_no_select": {
           "type": "proposed",
@@ -106,8 +117,7 @@
           "recall_3m_3deg": 94.80,
           "recall_5m_5deg": 96.90,
           "median_translation_error_m": 0.77,
-          "median_rotation_error_deg": 0.16,
-          "mean_alignment_iou": 0.00
+          "median_rotation_error_deg": 0.16
         },
         "lodloc_v2_full": {
           "type": "proposed",
@@ -115,8 +125,7 @@
           "recall_3m_3deg": 99.80,
           "recall_5m_5deg": 100.00,
           "median_translation_error_m": 0.71,
-          "median_rotation_error_deg": 0.14,
-          "mean_alignment_iou": 0.80
+          "median_rotation_error_deg": 0.14
         }
       }
     }

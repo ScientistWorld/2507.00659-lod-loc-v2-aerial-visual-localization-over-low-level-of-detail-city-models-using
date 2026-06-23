@@ -27,3 +27,8 @@
 - Audited the continuation workspace and kept the milestone at `core_claim_plus` rather than restoring `secondary_claims`, because the learned SAM2 segmentation stage is not reproduced.
 - Removed a potential ground-truth leakage fallback from the method: missing query masks now fail closed instead of being rendered from ground-truth poses.
 - Scheduler job `5e34df6e-d92` reran the full reproduction after that fix and passed `python validate.py --compare`.
+
+### [2026-06-23 00:20] - core_claim_plus
+- Re-read the paper's method and main result tables against the existing implementation and scoring files.
+- Confirmed the packaged method still implements explicit LoD silhouette rendering, 4-DoF IoU cost-volume selection, and weighted multi-beam particle-filter refinement, with the learned SAM2 segmentation stage documented as a reproduction deviation.
+- Submitting a CPU test job to rerun `scripts/reproduce.sh`, `scripts/evaluate_train.sh`, and `scripts/evaluate_test.sh` inside the compute container before final wrap-up.

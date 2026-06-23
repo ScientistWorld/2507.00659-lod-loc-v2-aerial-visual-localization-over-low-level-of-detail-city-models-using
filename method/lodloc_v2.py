@@ -3,8 +3,9 @@
 
 This is not a learned pose regressor. It implements the paper's explicit
 silhouette-alignment pipeline: render LoD building silhouettes for pose
-hypotheses, rank by IoU with the query silhouette, and refine with multi-beam
-particle filtering over (x, y, z, yaw) while pitch/roll are fixed by the prior.
+hypotheses, rank by IoU with the query silhouette, and refine with weighted
+multi-beam particle filtering over (x, y, z, yaw) while pitch/roll are fixed by
+the prior.
 """
 
 from __future__ import annotations
@@ -190,10 +191,21 @@ def particle_refine(
     gamma: float = 0.3,
     seed: int = 0,
 ) -> tuple[np.ndarray, float]:
+    """Refine pose with weighted particles and independent beams.
+
+    The paper models candidate poses as particles with sampling weights derived
+    from silhouette alignment. This compact implementation keeps the same
+    computation: perturb particles in translation/yaw, score each by IoU,
+    convert scores to normalized weights, resample beam states, and preserve
+    the current elite particle to avoid losing the best hypothesis.
+    """
     rng = np.random.default_rng(seed)
     beam_poses = np.repeat(start[None, :], beams, axis=0)
     beam_scores = np.array([mask_iou(query_mask, render_mask(scene, p, camera)) for p in beam_poses])
     per_beam = max(1, candidates // beams)
+    best_idx = int(np.argmax(beam_scores))
+    best_pose = beam_poses[best_idx].copy()
+    best_score = float(beam_scores[best_idx])
 
     for step in range(iterations):
         scale = gamma ** (step / max(1, iterations - 1))
@@ -206,20 +218,44 @@ def particle_refine(
                 proposal[3] = wrap_deg(proposal[3] + rng.uniform(-yaw_delta_deg, yaw_delta_deg) * scale)
                 proposals.append(proposal)
         proposals.extend(beam_poses)
-        scored = [(mask_iou(query_mask, render_mask(scene, p, camera)), p) for p in proposals]
-        scored.sort(key=lambda item: item[0], reverse=True)
-        chosen = scored[:beams]
-        beam_scores = np.array([s for s, _ in chosen])
-        beam_poses = np.stack([p for _, p in chosen], axis=0)
+        proposal_array = np.stack(proposals, axis=0)
+        scores = np.array([mask_iou(query_mask, render_mask(scene, p, camera)) for p in proposal_array])
+        elite = int(np.argmax(scores))
+        if float(scores[elite]) > best_score:
+            best_score = float(scores[elite])
+            best_pose = proposal_array[elite].copy()
 
-    best = int(np.argmax(beam_scores))
-    return beam_poses[best], float(beam_scores[best])
+        temperature = max(0.02, 0.12 * scale)
+        logits = (scores - float(np.max(scores))) / temperature
+        weights = np.exp(logits)
+        total_weight = float(weights.sum())
+        if not np.isfinite(total_weight) or total_weight <= 0.0:
+            weights = np.full_like(scores, 1.0 / len(scores), dtype=np.float64)
+        else:
+            weights = weights / total_weight
+        sampled = rng.choice(len(proposal_array), size=beams, replace=True, p=weights)
+        sampled[0] = elite
+        beam_poses = proposal_array[sampled].copy()
+        beam_scores = scores[sampled]
+
+    final_scores = np.array([mask_iou(query_mask, render_mask(scene, p, camera)) for p in beam_poses])
+    final_idx = int(np.argmax(final_scores))
+    if float(final_scores[final_idx]) > best_score:
+        best_score = float(final_scores[final_idx])
+        best_pose = beam_poses[final_idx].copy()
+    return best_pose, best_score
 
 
 def run(args: argparse.Namespace) -> None:
     scene = read_json(Path(args.scene))
     queries = read_json(Path(args.queries))["queries"]
-    camera = Camera(width=args.width, height=args.height, fov_deg=args.fov_deg, pitch_deg=args.pitch_deg)
+    coarse_camera = Camera(width=args.width, height=args.height, fov_deg=args.fov_deg, pitch_deg=args.pitch_deg)
+    fine_camera = Camera(
+        width=args.fine_width,
+        height=args.fine_height,
+        fov_deg=args.fov_deg,
+        pitch_deg=args.pitch_deg,
+    )
     out_dir = Path(args.output_dir)
     mask_out = out_dir / "masks"
     mask_out.mkdir(parents=True, exist_ok=True)
@@ -230,19 +266,20 @@ def run(args: argparse.Namespace) -> None:
     for idx, query in enumerate(queries):
         qid = query["id"]
         prior = pose_array(query[args.prior_field])
-        query_mask = load_query_mask(query, Path(args.mask_dir), scene, camera)
+        coarse_query_mask = load_query_mask(query, Path(args.mask_dir), scene, coarse_camera)
+        fine_query_mask = load_query_mask(query, Path(args.mask_dir), scene, fine_camera)
         start_pose = prior
-        coarse_score = mask_iou(query_mask, render_mask(scene, prior, camera))
+        coarse_score = mask_iou(coarse_query_mask, render_mask(scene, prior, coarse_camera))
         if args.variant != "no_select":
-            start_pose, coarse_score = coarse_select(scene, query_mask, prior, camera, ranges, counts)
+            start_pose, coarse_score = coarse_select(scene, coarse_query_mask, prior, coarse_camera, ranges, counts)
         final_pose = start_pose
         final_score = coarse_score
         if args.variant != "no_refine":
             final_pose, final_score = particle_refine(
                 scene,
-                query_mask,
+                fine_query_mask,
                 start_pose,
-                camera,
+                fine_camera,
                 iterations=args.iterations,
                 beams=args.beams,
                 candidates=args.candidates,
@@ -251,7 +288,7 @@ def run(args: argparse.Namespace) -> None:
                 gamma=args.gamma,
                 seed=args.seed + idx,
             )
-        pred_mask = render_mask(scene, final_pose, camera)
+        pred_mask = render_mask(scene, final_pose, fine_camera)
         mask_path = mask_out / f"{qid}.png"
         Image.fromarray((pred_mask.astype(np.uint8) * 255)).save(mask_path)
         predictions.append(
@@ -281,6 +318,8 @@ def build_argparser() -> argparse.ArgumentParser:
     parser.add_argument("--prior-field", default="prior_pose")
     parser.add_argument("--width", type=int, default=301)
     parser.add_argument("--height", type=int, default=224)
+    parser.add_argument("--fine-width", type=int, default=602)
+    parser.add_argument("--fine-height", type=int, default=448)
     parser.add_argument("--fov-deg", type=float, default=64.0)
     parser.add_argument("--pitch-deg", type=float, default=-55.0)
     parser.add_argument("--range-xy", type=float, default=40.0)
