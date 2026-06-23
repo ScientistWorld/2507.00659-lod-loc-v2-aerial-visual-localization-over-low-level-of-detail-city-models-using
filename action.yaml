@@ -3,4 +3,5 @@
 action: done
 gpus: 0
 test: false
-notes: "Deterministic sha256 half split; 70 train metrics, 70 test metrics; full primary recall train/test: main 91.7/75.0, robustness 75.0/83.3, ablation 91.7/75.0; broad recalls still saturate for full but calibrated primary/error metrics provide non-ceiling signal."
+milestone: core_claim_plus
+notes: "Core method runs and supports the claim on synthetic LoD1 data: full silhouette alignment beats prior baselines and ablations; validate.py --compare, --post-reproducer, and --post-design all pass. Real UAV/SAM2 data remain out of scope, so not claiming higher than core_claim_plus."
