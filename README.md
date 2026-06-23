@@ -7,13 +7,17 @@
 
 ## Short Summary
 
-The paper targets 4-DoF UAV localization over LoD1 city models, which are far more widely available, compact, and privacy-preserving than textured meshes or higher-LoD models. Its method extracts building silhouettes from the query image, searches a 4-DoF pose cost volume around the sensor prior using silhouette IoU, and refines the selected pose with multi-beam particle filtering. The authors introduce UAVD4L-LoDv2 and Swiss-EPFLv2, two LoD1 benchmark datasets covering 10.7 km^2 with real drone queries and pose annotations. Experiments report strong accuracy on LoD1 maps, improved performance on LoD2/LoD3 maps, and robustness to larger prior translation errors.
+The paper targets 4-DoF UAV localization over LoD1 city models, which are far more widely available, compact, and privacy-preserving than textured meshes or higher-LoD models. Its method extracts building silhouettes from the query image, searches a 4-DoF pose cost volume around the sensor prior using silhouette IoU, and refines the selected pose with weighted multi-beam particle filtering. The authors introduce UAVD4L-LoDv2 and Swiss-EPFLv2, two LoD1 benchmark datasets covering 10.7 km^2 with real drone queries and pose annotations. Experiments report strong accuracy on LoD1 maps, improved performance on LoD2/LoD3 maps, and robustness to larger prior translation errors.
 
 ## Key Results
 
 - On UAVD4L-LoDv2 LoD1, the full method reports 93.70 / 98.40 / 99.50% recall at 2m-2deg / 3m-3deg / 5m-5deg for in-trajectory queries and 97.90 / 99.80 / 100.00% for out-of-trajectory queries.
 - On Swiss-EPFLv2 LoD1, it reports 54.20 / 74.60 / 92.00% recall for in-place queries and 31.40 / 58.53 / 86.30% for out-of-place queries.
 - Under added UAVD4L-LoDv2 translation prior errors up to +/-200 m, LoD-Loc v2 remains above 90% at 2m-2deg in the reported settings, while prior LoD-Loc drops near zero.
+
+## Packaged Reproduction Scope
+
+The current gym scores a synthetic LoD1 substitute because the real released datasets and trained segmentation weights are unavailable here. It reproduces the explicit silhouette-alignment localization stages and keeps Swiss-EPFLv2, high-LoD generalization, and segmentation-backbone ablations as documented future extensions rather than scored claims.
 
 ---
 
@@ -70,17 +74,23 @@ Secondary claims:
 
 ## Baselines and Targets
 
-Reference baselines in the paper include the raw prior pose, texture-model pipelines using SIFT+NN, SuperPoint+SuperGlue, LoFTR, e-LoFTR, and RoMA, LoD-model baselines CAD-Loc and MC-Loc, and the original LoD-Loc.
+Reference baselines in the paper include the raw prior pose, texture-based visual localization pipelines, low-detail-map localization baselines, and the authors' previous system.
 
 The headline LoD1 targets are the paper's full-system recalls on UAVD4L-LoDv2 and Swiss-EPFLv2. On UAVD4L-LoDv2, the reported full-system target is 93.70 / 98.40 / 99.50% for in-trajectory and 97.90 / 99.80 / 100.00% for out-of-trajectory at 2m-2deg / 3m-3deg / 5m-5deg. On Swiss-EPFLv2, the corresponding target is 54.20 / 74.60 / 92.00% for in-place and 31.40 / 58.53 / 86.30% for out-of-place.
 
 Constraint targets should include use of LoD1 models for the central benchmark and robustness to degraded priors. The paper reports UAVD4L-LoDv2 recall remaining high for added translation prior-error ranges from +/-30 m to +/-200 m.
 
+## Current Gym Scope
+
+The released paper and upstream repository do not provide the real UAVD4L-LoDv2 / Swiss-EPFLv2 data files or trained query-preprocessing weights in this workspace. This reproduction therefore scores a deterministic synthetic LoD1 box-city substitute under `data/synthetic_lod/`. The scored gym covers the UAVD4L-style low-LoD localization target, a `Delta=30` degraded-prior setting, and component-level comparison runs. Swiss-EPFLv2, LoD2/LoD3 generalization, and learned query-preprocessing studies are paper context and higher-milestone targets, but they are not currently scored.
+
 ## Evaluation Protocol
 
-Evaluate on real drone query images with ground-truth poses and a georeferenced reference model. Report in-trajectory/in-place and out-of-trajectory/out-of-place splits separately when available, because route or place shift is part of the difficulty. Use the same camera calibration, prior-pose format, image preprocessing, and pose-error computation for every compared method.
+The paper protocol evaluates real drone query observations with ground-truth poses and a georeferenced reference model. Report in-trajectory/in-place and out-of-trajectory/out-of-place splits separately when available, because route or place shift is part of the difficulty. Use the same camera calibration, prior-pose format, query preprocessing, and pose-error computation for every compared method.
 
 For the central claim, evaluate against LoD1 reference geometry. High-LoD LoD2/LoD3 evaluations are secondary generalization checks and should not replace the LoD1 benchmark. For prior robustness, apply the same perturbation protocol to all methods and report threshold recall at each perturbation range.
+
+For this packaged gym, `scripts/evaluate.sh` evaluates prediction artifacts against the synthetic substitute. Future agents should keep the same artifact format and should not use test ground-truth poses or higher-detail reference assets to improve scores.
 
 ---
 
@@ -361,6 +371,50 @@ For the central claim, evaluate against LoD1 reference geometry. High-LoD LoD2/L
 - Audited the continuation workspace and kept the milestone at `core_claim_plus` rather than restoring `secondary_claims`, because the learned SAM2 segmentation stage is not reproduced.
 - Removed a potential ground-truth leakage fallback from the method: missing query masks now fail closed instead of being rendered from ground-truth poses.
 - Scheduler job `5e34df6e-d92` reran the full reproduction after that fix and passed `python validate.py --compare`.
+
+</details>
+
+### Iteration 9: gpt-5.5 (verifier)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 16m | **GPU**: 0.0h
+- **Jobs**: 4 total (4 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-22 22:16] - none
+- Started from a partially initialized workspace for paper 2507.00659.
+- Read the LoD-Loc v2 paper markdown and identified the core method: query building silhouettes, LoD silhouette rendering, 4-DoF IoU cost-volume selection, and multi-beam particle-filter refinement.
+
+### [2026-06-22 22:35] - method_runs
+- Implemented a compact LoD1-box renderer and explicit silhouette-alignment method in `method/lodloc_v2.py`.
+- Added deterministic synthetic LoD1 scene/query generation, a prior-pose baseline, and method-agnostic evaluation over prediction artifacts.
+- The method runs end-to-end on the synthetic benchmark and writes prediction JSON plus rendered masks.
+
+### [2026-06-22 22:54] - core_claim
+- Ran the full pipeline through scheduler job `4e7fd13a-591`.
+- The full LoD-Loc v2 pipeline substantially outperformed the raw prior baseline on the low-LoD localization setting.
+- `scripts/evaluate.sh` wrote `scoring/scores.json`, and `python validate.py --compare` passed.
+
+### [2026-06-22 23:04] - core_claim_plus
+- Added and scored additional settings: degraded-prior convergence and component ablations for no-refine and no-select variants.
+- Confirmed evaluation separation: `eval/` and `data/` do not import from `method/`, and evaluation reads prediction artifacts rather than rerunning the method.
+- Documented deviations from the paper: real UAVD4L-LoDv2/Swiss-EPFLv2 data and trained SAM2 segmentation weights are unavailable, so this gym validates the explicit silhouette-alignment localization stages on a deterministic synthetic LoD1 substitute.
+
+### [2026-06-22 23:52] - core_claim_plus
+- Audited the continuation workspace and kept the milestone at `core_claim_plus` rather than restoring `secondary_claims`, because the learned SAM2 segmentation stage is not reproduced.
+- Removed a potential ground-truth leakage fallback from the method: missing query masks now fail closed instead of being rendered from ground-truth poses.
+- Scheduler job `5e34df6e-d92` reran the full reproduction after that fix and passed `python validate.py --compare`.
+
+### [2026-06-23 00:20] - core_claim_plus
+- Re-read the paper's method and main result tables against the existing implementation and scoring files.
+- Confirmed the packaged method still implements explicit LoD silhouette rendering, 4-DoF IoU cost-volume selection, and weighted multi-beam particle-filter refinement, with the learned SAM2 segmentation stage documented as a reproduction deviation.
+- Submitting a CPU test job to rerun `scripts/reproduce.sh`, `scripts/evaluate_train.sh`, and `scripts/evaluate_test.sh` inside the compute container before final wrap-up.
+
+### [2026-06-23 00:45] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Tightened method-agnostic documentation, made the reusable evaluator tolerant of future method names, removed generated Python caches, and verified `python validate.py --compare --post-design`.
+- The workspace is ready for gym use with the limitation that it scores a compact synthetic LoD1 substitute rather than the unreleased real UAV datasets.
 
 </details>
 
