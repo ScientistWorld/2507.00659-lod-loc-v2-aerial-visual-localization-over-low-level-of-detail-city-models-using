@@ -32,3 +32,8 @@
 - Re-read the paper's method and main result tables against the existing implementation and scoring files.
 - Confirmed the packaged method still implements explicit LoD silhouette rendering, 4-DoF IoU cost-volume selection, and weighted multi-beam particle-filter refinement, with the learned SAM2 segmentation stage documented as a reproduction deviation.
 - Submitting a CPU test job to rerun `scripts/reproduce.sh`, `scripts/evaluate_train.sh`, and `scripts/evaluate_test.sh` inside the compute container before final wrap-up.
+
+### [2026-06-23 00:45] - core_claim_plus
+- Final verification kept the milestone at `core_claim_plus`.
+- Tightened method-agnostic documentation, made the reusable evaluator tolerant of future method names, removed generated Python caches, and verified `python validate.py --compare --post-design`.
+- The workspace is ready for gym use with the limitation that it scores a compact synthetic LoD1 substitute rather than the unreleased real UAV datasets.

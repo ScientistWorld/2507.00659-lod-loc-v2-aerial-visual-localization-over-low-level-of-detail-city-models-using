@@ -76,4 +76,21 @@ python eval/evaluate_lod.py \
   --output scoring/scores.json \
   "${runs[@]}"
 
-python validate.py --compare
+if python - <<'PY'
+import json
+from pathlib import Path
+
+reference = json.loads(Path("scoring/reference.json").read_text())
+scores = json.loads(Path("scoring/scores.json").read_text())
+for exp_name, exp_data in scores.get("experiments", {}).items():
+    ref_methods = reference.get("experiments", {}).get(exp_name, {}).get("results", {})
+    for method_name in exp_data.get("results", {}):
+        if method_name not in ref_methods:
+            raise SystemExit(1)
+PY
+then
+  python validate.py --compare
+else
+  echo "Scores include method names not present in reference.json; skipping strict paper-reference comparison." >&2
+  python validate.py --reference-only
+fi

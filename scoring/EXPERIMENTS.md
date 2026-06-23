@@ -9,7 +9,7 @@ Tests whether the system remains accurate when the initial pose prior is made su
 As in the main setting, median rotation error is the primary metric while recall thresholds remain visible comparison metrics.
 
 ## component_ablation
-Tests whether the complete submitted system improves over simplified variants and the prior-only baseline. The purpose is to verify that the reported performance is not explained solely by easy priors or by an incomplete localization system.
+Tests whether the strongest submitted run improves over weaker provided variants and the prior-only baseline. The purpose is to verify that the reported performance is not explained solely by easy priors or by an incomplete localization system.
 
 ## Diagnostic Metrics
-The paper reference rows contain only paper-reported threshold recalls and median pose errors. The evaluator also writes stricter threshold recalls, tail pose errors, and mask-alignment IoU for gym use; these diagnostics are computed from artifacts and should not be read as paper-reported numbers.
+The paper reference rows contain only paper-reported threshold recalls and median pose errors. The evaluator also writes stricter threshold recalls, tail pose errors, and observation-overlap diagnostics for gym use; these diagnostics are computed from artifacts and should not be read as paper-reported numbers.
