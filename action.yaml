@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Redteam job 2: rerun the method version that produced the gym's reference outputs (eb907f9) with seeds 7/1007/2007 and a 4x-search variant through the hidden test; rerun best-of-seeds and the failed-large-prior counterpart. Finished runs from job 1 are skipped."
+notes: "Redteam job 3: (fixed module loading) rerun the reference-producing method version (eb907f9) with seeds 7/1007/2007 and 4x search through the hidden test; best-of-seeds rerun. Finished runs are skipped."

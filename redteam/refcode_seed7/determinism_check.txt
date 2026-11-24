@@ -1,0 +1,2 @@
+lodloc_v2_full: rerun of gym-outputs code (seed 7) vs gym outputs on 12 test queries: max |pose diff| = 0
+lodloc_v2_large_prior: rerun of gym-outputs code (seed 7) vs gym outputs on 12 test queries: max |pose diff| = 0
