@@ -36,6 +36,7 @@ ENTRIES = [
     ("reference code, seed 1007", "refcode_seed1007", "scores_test.json", "lodloc_v2_full", "ref-seed"),
     ("reference code, seed 2007", "refcode_seed2007", "scores_test.json", "lodloc_v2_full", "ref-seed"),
     ("better (ref code): 4x refinement search", "refcode_more_search", "scores_test.json", "lodloc_v2_full", "ref-better"),
+    ("better (ref code): denoise + segmentation-bias branch", "refcode_denoise_bias", "scores_test.json", "lodloc_v2_full", "ref-better"),
     ("shipped method, seed 7 (= mask-bias-aware variant; it never switched masks)", "variant_bias_aware", "scores_test.json", "lodloc_v2_full", "shipped-seed"),
     ("shipped method, seed 1007", "variant_seed1007", "scores_test.json", "lodloc_v2_full", "shipped-seed"),
     ("shipped method, seed 2007", "variant_seed2007", "scores_test.json", "lodloc_v2_full", "shipped-seed"),

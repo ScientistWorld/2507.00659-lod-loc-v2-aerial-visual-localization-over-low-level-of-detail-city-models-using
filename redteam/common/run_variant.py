@@ -15,6 +15,10 @@ the switches the audit needs:
                      second refinement against a 1-px eroded copy of the query
                      silhouette and keep whichever alignment has the higher IoU
                      (segmentation masks can be biased outward by a pixel).
+  --denoise-bias     corrected version of --bias-aware: median-filter the query
+                     silhouette first (so erosion does not grow speckle holes),
+                     refine against it and against a 1-px eroded copy, keep the
+                     branch with the higher IoU.
 
 Progress is saved after every query so a killed job resumes where it stopped.
 """
@@ -56,8 +60,10 @@ def test_slice_ids(queries: list[dict]) -> set[str]:
     return {q["id"] for q in ranked[len(ranked) // 2:]}
 
 
-def load_mask(query: dict, mask_dir: Path, camera: L.Camera, erode: int = 0) -> np.ndarray:
+def load_mask(query: dict, mask_dir: Path, camera: L.Camera, erode: int = 0, median: int = 0) -> np.ndarray:
     img = Image.open(mask_dir / query["mask"]).convert("L")
+    if median:
+        img = img.filter(ImageFilter.MedianFilter(median))
     if erode:
         img = img.filter(ImageFilter.MinFilter(2 * erode + 1))
     img = img.resize((camera.width, camera.height))
@@ -68,6 +74,7 @@ def main() -> None:
     parser = L.build_argparser()
     parser.add_argument("--only-test-slice", action="store_true")
     parser.add_argument("--bias-aware", action="store_true")
+    parser.add_argument("--denoise-bias", action="store_true")
     args = parser.parse_args()
 
     out_dir = Path(args.output_dir)
@@ -117,9 +124,23 @@ def main() -> None:
         if args.variant != "no_select":
             start, coarse_score = L.coarse_select(scene, coarse_q, prior, coarse_camera, ranges, counts)
         final, score = start, coarse_score
-        if args.variant != "no_refine":
-            final, score = L.particle_refine(scene, fine_q, start, fine_camera, seed=args.seed + idx, **refine_kw)
         record = {}
+        if args.denoise_bias and args.variant != "no_refine":
+            # Refine against the median-denoised query silhouette and against a 1-px eroded
+            # copy of it; keep the branch whose silhouette is explained better (higher IoU).
+            clean = load_mask(query, mask_dir, fine_camera, median=3)
+            clean_eroded = load_mask(query, mask_dir, fine_camera, median=3, erode=1)
+            pose_a, score_a = L.particle_refine(scene, clean, start, fine_camera, seed=args.seed + idx, **refine_kw)
+            pose_b, score_b = L.particle_refine(
+                scene, clean_eroded, start, fine_camera, seed=args.seed + idx + 100003, **refine_kw
+            )
+            record.update({"iou_denoised_mask": score_a, "iou_denoised_eroded_mask": score_b})
+            if score_b > score_a:
+                final, score, record["mask_choice"] = pose_b, score_b, "denoised_eroded"
+            else:
+                final, score, record["mask_choice"] = pose_a, score_a, "denoised"
+        elif args.variant != "no_refine":
+            final, score = L.particle_refine(scene, fine_q, start, fine_camera, seed=args.seed + idx, **refine_kw)
         if args.bias_aware and args.variant != "no_refine":
             record["stage1_pose"] = L.pose_dict(final)
             fine_eroded = load_mask(query, mask_dir, fine_camera, erode=1)
