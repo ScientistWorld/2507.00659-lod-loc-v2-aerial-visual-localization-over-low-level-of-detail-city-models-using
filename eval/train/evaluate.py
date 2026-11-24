@@ -1,189 +1,205 @@
 #!/usr/bin/env python3
-"""Train-slice evaluator for the LoD localization gym.
+"""Train-split evaluator for the LoD1 aerial-localization gym.
 
-This evaluator consumes method prediction artifacts and filters the existing
-query pool to a visible development slice. It does not import from method/.
+Runs every localizer ``scripts/localize/*.sh`` on every visible training
+setting under ``data/lodcity/train/`` (``bash <script> <input_dir>
+<output_dir>``), checks the returned poses and scores them against
+``data/lodcity/train/ground_truth.json``.  Outputs are kept under
+``outputs/train/<method>/<setting>/`` for inspection.
+
+Scoring rules are the same as on the hidden test: a localizer that exits
+non-zero, misses a query, or returns a non-finite / out-of-range pose in any
+setting gets the worst value of every metric in every experiment, and the
+prior baseline is computed by the evaluator itself.
+
+It never imports from ``method/`` or ``eval/test/``.
 """
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
+import math
+import re
+import shutil
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
+WORKSPACE = Path(__file__).resolve().parents[2]
 
-SLICE = "train"
-SPLIT_SEED = "lodloc-v2-gym-v1"
-MAIN_EXPERIMENT = "uavd4l_lodv2_low_lod"
-ROBUSTNESS_EXPERIMENT = "convergence_large_prior_error"
-ABLATION_EXPERIMENT = "component_ablation"
-
-KNOWN_RUNS = (
-    (MAIN_EXPERIMENT, "prior", "outputs/prior/predictions.json"),
-    (ROBUSTNESS_EXPERIMENT, "prior", "outputs/prior_large/predictions.json"),
-    (MAIN_EXPERIMENT, "lodloc_v2_full", "outputs/lodloc_v2_full/predictions.json"),
-    (ABLATION_EXPERIMENT, "lodloc_v2_full", "outputs/lodloc_v2_full/predictions.json"),
-    (ROBUSTNESS_EXPERIMENT, "lodloc_v2_full", "outputs/lodloc_v2_large_prior/predictions.json"),
-    (ABLATION_EXPERIMENT, "lodloc_v2_no_refine", "outputs/lodloc_v2_no_refine/predictions.json"),
-    (ABLATION_EXPERIMENT, "lodloc_v2_no_select", "outputs/lodloc_v2_no_select/predictions.json"),
+EXPERIMENTS = {
+    "in_traj": "uavd4l_lodv2_low_lod",
+    "out_of_traj": "uavd4l_lodv2_out_of_traj",
+    "large_prior": "convergence_large_prior_error",
+}
+SETTING_ORDER = ("large_prior", "in_traj", "out_of_traj")
+RECALLS = (
+    ("recall_0_5m_0_25deg", 0.5, 0.25),
+    ("recall_1m_1deg", 1.0, 1.0),
+    ("recall_2m_2deg", 2.0, 2.0),
+    ("recall_3m_3deg", 3.0, 3.0),
+    ("recall_5m_5deg", 5.0, 5.0),
 )
+MAX_T = 25.0
+MAX_R = 25.0
+NAME_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]*$")
 
 
-def read_json(path: Path) -> dict:
-    with path.open("r", encoding="utf-8") as f:
-        return json.load(f)
+def angle_diff(a: float, b: float) -> float:
+    return abs((a - b + 180.0) % 360.0 - 180.0)
 
 
-def wrap_deg(angle: float) -> float:
-    return (angle + 180.0) % 360.0 - 180.0
+def failed_metrics() -> dict:
+    m = {key: 0.0 for key, _, _ in RECALLS}
+    m["median_translation_error_m"] = MAX_T
+    m["median_rotation_error_deg"] = MAX_R
+    m["p90_translation_error_m"] = MAX_T
+    m["p90_rotation_error_deg"] = MAX_R
+    return m
 
 
-def pose_vec(pose: dict) -> np.ndarray:
-    return np.array([pose["x"], pose["y"], pose["z"], pose["yaw_deg"]], dtype=np.float64)
+def score(poses: dict, truth: dict, ids: list[str]) -> dict:
+    te = np.array(
+        [
+            min(MAX_T, math.dist(poses[q][:3], (truth[q]["x"], truth[q]["y"], truth[q]["z"])))
+            for q in ids
+        ]
+    )
+    re_ = np.array([min(MAX_R, angle_diff(poses[q][3], truth[q]["yaw_deg"])) for q in ids])
+    m = {key: 100.0 * float(np.mean((te <= t) & (re_ <= r))) for key, t, r in RECALLS}
+    m["median_translation_error_m"] = float(np.median(te))
+    m["median_rotation_error_deg"] = float(np.median(re_))
+    m["p90_translation_error_m"] = float(np.percentile(te, 90))
+    m["p90_rotation_error_deg"] = float(np.percentile(re_, 90))
+    return m
 
 
-def split_rank(query_id: str) -> str:
-    digest = hashlib.sha256(f"{SPLIT_SEED}:{query_id}".encode("utf-8")).hexdigest()
-    return digest
+def _no_constants(token):
+    raise ValueError(f"non-finite constant {token}")
 
 
-def select_queries(queries: list[dict]) -> list[dict]:
-    ranked = sorted(queries, key=lambda q: split_rank(q["id"]))
-    midpoint = len(ranked) // 2
-    selected_ids = {q["id"] for q in ranked[:midpoint]}
-    return [q for q in queries if q["id"] in selected_ids]
-
-
-def mask_iou(a_path: Path, b_path: Path) -> float | None:
-    if not a_path.exists() or not b_path.exists():
-        return None
-    a = np.asarray(Image.open(a_path).convert("L"), dtype=np.uint8) > 127
-    b = np.asarray(Image.open(b_path).convert("L").resize((a.shape[1], a.shape[0])), dtype=np.uint8) > 127
-    inter = np.logical_and(a, b).sum()
-    union = np.logical_or(a, b).sum()
-    return float(inter / union) if union else 0.0
-
-
-def evaluate_one(queries: list[dict], prediction_path: Path, data_root: Path, output_root: Path) -> dict:
-    preds = read_json(prediction_path)
-    pred_by_id = {p["id"]: p for p in preds["predictions"]}
-    trans_errors = []
-    yaw_errors = []
-    ious = []
-    for query in queries:
-        if query["id"] not in pred_by_id:
-            raise KeyError(f"{prediction_path} is missing prediction for query {query['id']}")
-        pred = pred_by_id[query["id"]]
-        gt = pose_vec(query["gt_pose"])
-        pose = pose_vec(pred["pose"])
-        trans_errors.append(float(np.linalg.norm(pose[:3] - gt[:3])))
-        yaw_errors.append(abs(wrap_deg(float(pose[3] - gt[3]))))
-        if query.get("mask") and pred.get("pred_mask"):
-            qiou = mask_iou(data_root / query["mask"], output_root / pred["pred_mask"])
-            if qiou is not None:
-                ious.append(qiou)
-    trans = np.asarray(trans_errors, dtype=np.float64)
-    yaw = np.asarray(yaw_errors, dtype=np.float64)
-
-    def recall(max_t: float, max_r: float) -> float:
-        return float(np.mean((trans <= max_t) & (yaw <= max_r)) * 100.0)
-
-    return {
-        "recall_0_5m_0_25deg": recall(0.5, 0.25),
-        "recall_1m_1deg": recall(1.0, 1.0),
-        "recall_2m_2deg": recall(2.0, 2.0),
-        "recall_3m_3deg": recall(3.0, 3.0),
-        "recall_5m_5deg": recall(5.0, 5.0),
-        "median_translation_error_m": float(np.median(trans)),
-        "median_rotation_error_deg": float(np.median(yaw)),
-        "p90_translation_error_m": float(np.percentile(trans, 90)),
-        "p90_rotation_error_deg": float(np.percentile(yaw, 90)),
-        "mean_alignment_iou": float(np.mean(ious)) if ious else 0.0,
-    }
-
-
-def normalized_large_prior_method(output_name: str) -> str:
-    if output_name == "prior_large":
-        return "prior"
-    if output_name.endswith("_large_prior"):
-        return output_name[: -len("_large_prior")]
-    return output_name
-
-
-def discover_runs(outputs_root: Path) -> list[tuple[str, str, Path]]:
-    runs: list[tuple[str, str, Path]] = []
-    claimed: set[Path] = set()
-    for exp_name, method_name, rel_path in KNOWN_RUNS:
-        pred_path = Path(rel_path)
-        if pred_path.exists():
-            runs.append((exp_name, method_name, pred_path))
-            claimed.add(pred_path.resolve())
-
-    for pred_path in sorted(outputs_root.glob("*/predictions.json")):
-        if pred_path.resolve() in claimed:
+def load_poses(path: Path, ids: list[str]) -> dict:
+    """Return {id: (x, y, z, yaw)}; raise ValueError on anything invalid."""
+    data = json.loads(path.read_text(encoding="utf-8"), parse_constant=_no_constants)
+    items = data["predictions"]
+    if not isinstance(items, list):
+        raise ValueError("predictions is not a list")
+    need = set(ids)
+    poses: dict[str, tuple] = {}
+    for item in items:
+        qid = item["id"]
+        if qid not in need:
             continue
-        output_name = pred_path.parent.name
-        if output_name == "prior_large" or output_name.endswith("_large_prior"):
-            runs.append((ROBUSTNESS_EXPERIMENT, normalized_large_prior_method(output_name), pred_path))
-        else:
-            runs.append((MAIN_EXPERIMENT, output_name, pred_path))
-            runs.append((ABLATION_EXPERIMENT, output_name, pred_path))
-    return runs
+        vals = []
+        for key in ("x", "y", "z", "yaw_deg"):
+            v = item["pose"][key]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(float(v)):
+                raise ValueError(f"{qid}: invalid {key}")
+            vals.append(float(v))
+        if max(abs(vals[0]), abs(vals[1]), abs(vals[2])) > 1.0e4 or abs(vals[3]) > 1.0e6:
+            raise ValueError(f"{qid}: pose out of range")
+        tup = tuple(vals)
+        if qid in poses and poses[qid] != tup:
+            raise ValueError(f"{qid}: conflicting duplicates")
+        poses[qid] = tup
+    if need - set(poses):
+        raise ValueError(f"{len(need - set(poses))} queries without a prediction")
+    return poses
 
 
-def serializable_path(path: Path) -> str:
-    try:
-        return str(path.relative_to(Path.cwd()))
-    except ValueError:
-        return str(path)
+def localizers(directory: Path, only: set[str] | None) -> list[tuple[str, Path]]:
+    out = []
+    for script in sorted(directory.glob("*.sh")):
+        name = script.stem
+        if name.startswith("_") or name == "prior" or not NAME_PATTERN.match(name):
+            continue
+        if only and name not in only:
+            continue
+        out.append((name, script.resolve()))
+    return out
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--queries", default="data/synthetic_lod/queries.json")
-    parser.add_argument("--data-root", default="data/synthetic_lod")
-    parser.add_argument("--outputs-root", default="outputs")
-    parser.add_argument("--output", default="scoring/scores_train.json")
-    args = parser.parse_args()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--data-root", type=Path, default=WORKSPACE / "data" / "lodcity" / "train")
+    ap.add_argument("--localizers-dir", type=Path, default=WORKSPACE / "scripts" / "localize")
+    ap.add_argument("--outputs-root", type=Path, default=WORKSPACE / "outputs" / "train")
+    ap.add_argument("--output", type=Path, default=WORKSPACE / "scoring" / "scores_train.json")
+    ap.add_argument("--only", default="", help="comma-separated localizer names (default: all)")
+    ap.add_argument("--reuse", action="store_true", help="score existing outputs instead of re-running localizers")
+    args = ap.parse_args()
 
-    all_queries = read_json(Path(args.queries))["queries"]
-    queries = select_queries(all_queries)
-    if not queries:
-        raise ValueError("train slice selected no queries")
+    data_root = args.data_root.resolve()
+    truth = json.loads((data_root / "ground_truth.json").read_text(encoding="utf-8"))["poses"]
+    queries = {}
+    for setting in SETTING_ORDER:
+        queries[setting] = json.loads((data_root / setting / "queries.json").read_text(encoding="utf-8"))["queries"]
+    ids = {s: [q["id"] for q in queries[s]] for s in SETTING_ORDER}
 
-    runs = discover_runs(Path(args.outputs_root))
-    if not runs:
-        raise FileNotFoundError(f"No prediction files found under {args.outputs_root}/")
+    only = {x for x in args.only.split(",") if x} or None
+    found = localizers(args.localizers_dir, only)
+    poses: dict[str, dict] = {}
+    failed: dict[str, str] = {}
+    for name, script in found:
+        poses[name] = {}
+        for setting in SETTING_ORDER:
+            out_dir = (args.outputs_root / name / setting).resolve()
+            if not args.reuse:
+                if out_dir.exists():
+                    shutil.rmtree(out_dir)
+                out_dir.mkdir(parents=True)
+                t0 = time.time()
+                with (out_dir.parent / f"{setting}.log").open("w", encoding="utf-8") as log:
+                    rc = subprocess.run(
+                        ["bash", str(script), str(data_root / setting), str(out_dir)],
+                        cwd=str(WORKSPACE),
+                        stdout=log,
+                        stderr=subprocess.STDOUT,
+                        stdin=subprocess.DEVNULL,
+                    ).returncode
+                print(f"[train] {name}/{setting}: rc={rc} ({time.time() - t0:.0f}s)", file=sys.stderr, flush=True)
+                if rc != 0:
+                    failed[name] = f"{setting}: exit code {rc}"
+                    break
+            try:
+                poses[name][setting] = load_poses(out_dir / "predictions.json", ids[setting])
+            except Exception as exc:  # any malformed output fails the run
+                failed[name] = f"{setting}: {type(exc).__name__}: {exc}"
+                break
 
-    scores: dict[str, dict] = {
+    experiments = {EXPERIMENTS[s]: {"results": {}} for s in SETTING_ORDER}
+    for setting in SETTING_ORDER:
+        prior = {
+            q["id"]: (q["prior_pose"]["x"], q["prior_pose"]["y"], q["prior_pose"]["z"], q["prior_pose"]["yaw_deg"])
+            for q in queries[setting]
+        }
+        experiments[EXPERIMENTS[setting]]["results"]["prior"] = score(prior, truth, ids[setting])
+    status = {}
+    for name, _ in found:
+        for setting in SETTING_ORDER:
+            res = experiments[EXPERIMENTS[setting]]["results"]
+            res[name] = failed_metrics() if name in failed else score(poses[name][setting], truth, ids[setting])
+        status[name] = {"status": "failed", "reason": failed[name]} if name in failed else {"status": "ok"}
+        if name in failed:
+            print(f"[train] {name}: FAILED ({failed[name]})", file=sys.stderr, flush=True)
+
+    out = {
         "_meta": {
-            "slice": SLICE,
-            "split_style": "deterministic_sha256_half_split_by_query_id",
-            "split_seed": SPLIT_SEED,
-            "num_queries": len(queries),
-            "run_manifest": [
-                {
-                    "experiment": exp_name,
-                    "method": method_name,
-                    "prediction_path": serializable_path(pred_path),
-                }
-                for exp_name, method_name, pred_path in runs
-            ],
+            "slice": "train",
+            "data_root": str(data_root.relative_to(WORKSPACE)) if data_root.is_relative_to(WORKSPACE) else str(data_root),
+            "num_queries": {EXPERIMENTS[s]: len(ids[s]) for s in SETTING_ORDER},
+            "error_caps": {"translation_m": MAX_T, "rotation_deg": MAX_R},
+            "localizers": status,
         },
-        "experiments": {},
+        "experiments": experiments,
     }
-    for exp_name, method_name, pred_path in runs:
-        metrics = evaluate_one(queries, pred_path, Path(args.data_root), pred_path.parent)
-        scores["experiments"].setdefault(exp_name, {"results": {}})
-        scores["experiments"][exp_name]["results"][method_name] = metrics
-
-    out = Path(args.output)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(scores, indent=2, sort_keys=True), encoding="utf-8")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(out, indent=2, sort_keys=True), encoding="utf-8")
+    print(f"[train] wrote {args.output}", file=sys.stderr)
 
 
 if __name__ == "__main__":

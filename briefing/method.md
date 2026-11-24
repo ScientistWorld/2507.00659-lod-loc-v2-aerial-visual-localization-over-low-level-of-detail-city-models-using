@@ -20,3 +20,11 @@ Secondary claims:
 - The same framework improves localization on higher-LoD LoD2/LoD3 city models.
 - The method broadens the convergence basin and tolerates larger translation errors in the prior pose.
 - LoD1 city models preserve the practical advantages motivating the task: broad availability, small storage footprint, and reduced privacy exposure compared with textured 3D maps.
+
+## Reproduction Notes
+
+`method/lodloc_v2.py` implements the localization stages with the paper's settings:
+- **Coarse stage:** 301x224 silhouettes, 10 m translation sampling interval over the setting's prior bound, 5 yaw samples, argmax of the IoU cost volume.
+- **Fine stage:** 602x448 silhouettes, 40 iterations, 2 beams, 52 candidates per iteration, sigma = 1.5 m, 2 deg yaw perturbation, gamma = 0.3.
+
+Silhouettes are rendered by a CPU polygon rasterizer for LoD1 prisms; the paper uses OSG. The benchmark provides the query silhouette, so the SAM2-based segmentation network is not trained here. The ablations `no_refine` (coarse selection only) and `no_select` (refinement from the prior) are the paper's.

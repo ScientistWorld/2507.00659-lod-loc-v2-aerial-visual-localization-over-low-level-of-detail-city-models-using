@@ -1,27 +1,63 @@
 {
+  "_note": "Paper numbers are copied unchanged from LoD-Loc v2 (arXiv 2507.00659): Table 2 (UAVD4L-LoDv2, LoD1) and Table 4 (larger prior errors). The gym scores a scaled synthetic substitute (procedural LoD1 cities, simulated segmentation masks, 96 hidden test queries per experiment), so paper numbers are context, not targets. Rows the gym does not run (LoD-Loc v1) are paper context only.",
   "experiments": {
     "uavd4l_lodv2_low_lod": {
-      "description": "Low-LoD aerial localization over UAVD4L-LoDv2 in-trajectory query set from Table 2. Median errors are constraints: accuracy must improve without large residual pose error.",
-      "weight": 0.55,
-      "primary_metric": "median_rotation_error_deg",
+      "description": "Main LoD1 localization result (paper Table 2, in-trajectory queries): 4-DoF pose from a query building silhouette, a sensor-grade prior (median error ~6.5 m / 1.6 deg) and a LoD1 city model. Hidden test: 96 queries over 2 unseen procedural cities.",
+      "weight": 0.4,
+      "primary_metric": "recall_2m_2deg",
       "metrics": {
-        "recall_0_5m_0_25deg": {"higher_is_better": true, "coefficient": 0.9, "description": "High-precision pose recall that stays below saturation on the current reproduction while preserving the paper's localization objective."},
-        "recall_1m_1deg": {"higher_is_better": true, "coefficient": 0.35, "description": "Strict pose recall that catches methods tuned only to the looser headline threshold."},
-        "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5, "description": "Tight localization recall under the paper's standard pose-threshold family."},
-        "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7, "description": "Intermediate localization recall that reduces sensitivity to a single threshold."},
-        "recall_5m_5deg": {"higher_is_better": true, "coefficient": 1.0, "description": "Headline localization recall at the paper's broad success threshold."},
-        "median_translation_error_m": {"higher_is_better": false, "coefficient": -0.45, "description": "Typical 3D position error, penalizing methods that pass thresholds with biased poses."},
-        "median_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.25, "description": "Typical yaw error, preserving the 4-DoF pose-estimation constraint."},
-        "p90_translation_error_m": {"higher_is_better": false, "coefficient": -0.35, "description": "Tail 3D position error, catching methods that sacrifice hard queries while optimizing average recall."},
-        "p90_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.2, "description": "Tail yaw error, catching unstable orientation estimates on hard queries."},
-        "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.0, "description": "Diagnostic overlap between query and predicted visible-building masks; not scored because it can be optimized without improving pose."}
+        "recall_0_5m_0_25deg": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Share of queries (%) within 0.5 m and 0.25 deg on this query split; gym metric for sub-meter precision (not reported by the paper)."
+        },
+        "recall_1m_1deg": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Share of queries (%) within 1 m and 1 deg on this query split; gym metric (not reported by the paper)."
+        },
+        "recall_2m_2deg": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Share of queries (%) within 2 m and 2 deg on this query split; the paper's tightest threshold."
+        },
+        "recall_3m_3deg": {
+          "higher_is_better": true,
+          "coefficient": 0.7,
+          "description": "Share of queries (%) within 3 m and 3 deg on this query split (paper threshold)."
+        },
+        "recall_5m_5deg": {
+          "higher_is_better": true,
+          "coefficient": 0.7,
+          "description": "Share of queries (%) within 5 m and 5 deg on this query split (paper threshold; gross-failure rate)."
+        },
+        "median_translation_error_m": {
+          "higher_is_better": false,
+          "coefficient": -0.5,
+          "description": "Median 3D camera-position error (m); per-query errors capped at 25 m (paper metric T.e.)."
+        },
+        "median_rotation_error_deg": {
+          "higher_is_better": false,
+          "coefficient": -0.3,
+          "description": "Median yaw error (deg); per-query errors capped at 25 deg (paper metric R.e.)."
+        },
+        "p90_translation_error_m": {
+          "higher_is_better": false,
+          "coefficient": -0.4,
+          "description": "90th-percentile position error (m), capped at 25 m; catches methods that fail a minority of queries (gym metric)."
+        },
+        "p90_rotation_error_deg": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "90th-percentile yaw error (deg), capped at 25 deg (gym metric)."
+        }
       },
       "results": {
         "prior": {
           "type": "baseline",
-          "recall_2m_2deg": 0.00,
-          "recall_3m_3deg": 0.00,
-          "recall_5m_5deg": 4.30,
+          "recall_2m_2deg": 0.0,
+          "recall_3m_3deg": 0.0,
+          "recall_5m_5deg": 4.3,
           "median_translation_error_m": 6.48,
           "median_rotation_error_deg": 1.63
         },
@@ -33,75 +69,99 @@
           "median_translation_error_m": 3.32,
           "median_rotation_error_deg": 1.48
         },
-        "lodloc_v2_full": {
+        "lodloc_v2_no_refine": {
           "type": "proposed",
-          "recall_2m_2deg": 93.70,
-          "recall_3m_3deg": 98.40,
-          "recall_5m_5deg": 99.50,
-          "median_translation_error_m": 0.72,
-          "median_rotation_error_deg": 0.15
-        }
-      }
-    },
-    "convergence_large_prior_error": {
-      "description": "Convergence basin under added +/-30 m translation prior errors on UAVD4L-LoDv2 in-trajectory queries from Table 4. This captures the paper's first robustness setting; larger deltas are documented but not scored in this compact reproduction.",
-      "weight": 0.25,
-      "primary_metric": "median_rotation_error_deg",
-      "metrics": {
-        "recall_0_5m_0_25deg": {"higher_is_better": true, "coefficient": 0.9, "description": "High-precision pose recall under degraded priors, calibrated to avoid broad-threshold saturation."},
-        "recall_1m_1deg": {"higher_is_better": true, "coefficient": 0.35, "description": "Strict pose recall under degraded priors, catching brittle refinements that only recover coarse accuracy."},
-        "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5, "description": "Tight localization recall when the initial translation prior is substantially noisier."},
-        "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7, "description": "Intermediate robustness recall that reduces sensitivity to a single success threshold."},
-        "recall_5m_5deg": {"higher_is_better": true, "coefficient": 1.0, "description": "Headline convergence-basin recall under large prior error."},
-        "median_translation_error_m": {"higher_is_better": false, "coefficient": -0.45, "description": "Typical 3D position error after recovering from the degraded prior."},
-        "median_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.25, "description": "Typical yaw error after recovering from the degraded prior."},
-        "p90_translation_error_m": {"higher_is_better": false, "coefficient": -0.35, "description": "Tail 3D position error, catching methods that recover only the easy large-prior cases."},
-        "p90_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.2, "description": "Tail yaw error, catching unstable orientation recovery under noisy priors."},
-        "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.0, "description": "Diagnostic overlap between query and predicted visible-building masks under degraded priors; not scored because pose accuracy is the scientific target."}
-      },
-      "results": {
-        "prior": {
-          "type": "baseline",
-          "recall_2m_2deg": 0.00,
-          "recall_3m_3deg": 0.00,
-          "recall_5m_5deg": 0.17,
-          "median_translation_error_m": 30.00,
-          "median_rotation_error_deg": 3.77
+          "recall_2m_2deg": 2.99,
+          "recall_3m_3deg": 7.73,
+          "recall_5m_5deg": 27.87,
+          "median_translation_error_m": 6.19,
+          "median_rotation_error_deg": 0.67
+        },
+        "lodloc_v2_no_select": {
+          "type": "proposed",
+          "recall_2m_2deg": 93.5,
+          "recall_3m_3deg": 98.4,
+          "recall_5m_5deg": 99.5,
+          "median_translation_error_m": 0.74,
+          "median_rotation_error_deg": 0.17
         },
         "lodloc_v2_full": {
           "type": "proposed",
-          "recall_2m_2deg": 92.60,
-          "recall_3m_3deg": 97.10,
-          "recall_5m_5deg": 98.50,
+          "recall_2m_2deg": 93.7,
+          "recall_3m_3deg": 98.4,
+          "recall_5m_5deg": 99.5,
           "median_translation_error_m": 0.72,
           "median_rotation_error_deg": 0.15
         }
       }
     },
-    "component_ablation": {
-      "description": "Ablation on the UAVD4L-LoDv2 out-of-trajectory query set from Table 2, testing whether incomplete variants fall short of the full localization result.",
-      "weight": 0.20,
+    "uavd4l_lodv2_out_of_traj": {
+      "description": "Generalization to out-of-trajectory viewpoints (paper Table 2, out-of-trajectory queries, where the paper also reports its no-refine / no-select ablations): higher altitude, more oblique views and a larger prior error (median ~11 m / 0.9 deg). Hidden test: 96 queries over the same 2 unseen cities.",
+      "weight": 0.3,
       "primary_metric": "recall_2m_2deg",
       "metrics": {
-        "recall_0_5m_0_25deg": {"higher_is_better": true, "coefficient": 0.9, "description": "High-precision ablation recall that separates partial variants even when broad thresholds saturate."},
-        "recall_1m_1deg": {"higher_is_better": true, "coefficient": 0.35, "description": "Strict pose recall for separating full methods from partial ablations."},
-        "recall_2m_2deg": {"higher_is_better": true, "coefficient": 0.5, "description": "Tight localization recall for the ablation comparison."},
-        "recall_3m_3deg": {"higher_is_better": true, "coefficient": 0.7, "description": "Intermediate localization recall for the ablation comparison."},
-        "recall_5m_5deg": {"higher_is_better": true, "coefficient": 1.0, "description": "Headline ablation recall at the broad success threshold."},
-        "median_translation_error_m": {"higher_is_better": false, "coefficient": -0.45, "description": "Typical 3D position error, checking that ablation gains are not threshold artifacts."},
-        "median_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.25, "description": "Typical yaw error, checking that ablation gains preserve 4-DoF pose quality."},
-        "p90_translation_error_m": {"higher_is_better": false, "coefficient": -0.35, "description": "Tail 3D position error, catching ablations or variants that fail hard queries."},
-        "p90_rotation_error_deg": {"higher_is_better": false, "coefficient": -0.2, "description": "Tail yaw error, catching unstable ablation behavior on hard queries."},
-        "mean_alignment_iou": {"higher_is_better": true, "coefficient": 0.0, "description": "Diagnostic overlap between query and predicted visible-building masks; not scored because ablation quality is judged by pose accuracy and error tails."}
+        "recall_0_5m_0_25deg": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Share of queries (%) within 0.5 m and 0.25 deg on this query split; gym metric for sub-meter precision (not reported by the paper)."
+        },
+        "recall_1m_1deg": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Share of queries (%) within 1 m and 1 deg on this query split; gym metric (not reported by the paper)."
+        },
+        "recall_2m_2deg": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Share of queries (%) within 2 m and 2 deg on this query split; the paper's tightest threshold."
+        },
+        "recall_3m_3deg": {
+          "higher_is_better": true,
+          "coefficient": 0.7,
+          "description": "Share of queries (%) within 3 m and 3 deg on this query split (paper threshold)."
+        },
+        "recall_5m_5deg": {
+          "higher_is_better": true,
+          "coefficient": 0.7,
+          "description": "Share of queries (%) within 5 m and 5 deg on this query split (paper threshold; gross-failure rate)."
+        },
+        "median_translation_error_m": {
+          "higher_is_better": false,
+          "coefficient": -0.5,
+          "description": "Median 3D camera-position error (m); per-query errors capped at 25 m (paper metric T.e.)."
+        },
+        "median_rotation_error_deg": {
+          "higher_is_better": false,
+          "coefficient": -0.3,
+          "description": "Median yaw error (deg); per-query errors capped at 25 deg (paper metric R.e.)."
+        },
+        "p90_translation_error_m": {
+          "higher_is_better": false,
+          "coefficient": -0.4,
+          "description": "90th-percentile position error (m), capped at 25 m; catches methods that fail a minority of queries (gym metric)."
+        },
+        "p90_rotation_error_deg": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "90th-percentile yaw error (deg), capped at 25 deg (gym metric)."
+        }
       },
       "results": {
         "prior": {
           "type": "baseline",
-          "recall_2m_2deg": 0.00,
-          "recall_3m_3deg": 0.00,
+          "recall_2m_2deg": 0.0,
+          "recall_3m_3deg": 0.0,
           "recall_5m_5deg": 0.36,
-          "median_translation_error_m": 11.10,
+          "median_translation_error_m": 11.1,
           "median_rotation_error_deg": 0.92
+        },
+        "lodloc": {
+          "type": "baseline",
+          "recall_2m_2deg": 54.2,
+          "recall_3m_3deg": 75.05,
+          "recall_5m_5deg": 89.51,
+          "median_translation_error_m": 3.33,
+          "median_rotation_error_deg": 1.18
         },
         "lodloc_v2_no_refine": {
           "type": "proposed",
@@ -113,20 +173,142 @@
         },
         "lodloc_v2_no_select": {
           "type": "proposed",
-          "recall_2m_2deg": 90.50,
-          "recall_3m_3deg": 94.80,
-          "recall_5m_5deg": 96.90,
+          "recall_2m_2deg": 90.5,
+          "recall_3m_3deg": 94.8,
+          "recall_5m_5deg": 96.9,
           "median_translation_error_m": 0.77,
           "median_rotation_error_deg": 0.16
         },
         "lodloc_v2_full": {
           "type": "proposed",
-          "recall_2m_2deg": 97.90,
-          "recall_3m_3deg": 99.80,
-          "recall_5m_5deg": 100.00,
+          "recall_2m_2deg": 97.9,
+          "recall_3m_3deg": 99.8,
+          "recall_5m_5deg": 100.0,
           "median_translation_error_m": 0.71,
           "median_rotation_error_deg": 0.14
         }
+      }
+    },
+    "convergence_large_prior_error": {
+      "description": "Convergence basin (paper Table 4, Delta = +/-100 m, in-trajectory): the prior translation error is uniform in +/-100 m on x and y (+/-20 m in altitude, scaled from the paper's per-axis protocol). Hidden test: 96 separate in-trajectory queries. The paper reports only recalls here; prior and ablation rows have no paper numbers.",
+      "weight": 0.3,
+      "primary_metric": "recall_2m_2deg",
+      "metrics": {
+        "recall_0_5m_0_25deg": {
+          "higher_is_better": true,
+          "coefficient": 0.3,
+          "description": "Share of queries (%) within 0.5 m and 0.25 deg under the degraded (+/-100 m) prior; gym metric for sub-meter precision (not reported by the paper)."
+        },
+        "recall_1m_1deg": {
+          "higher_is_better": true,
+          "coefficient": 0.4,
+          "description": "Share of queries (%) within 1 m and 1 deg under the degraded (+/-100 m) prior; gym metric (not reported by the paper)."
+        },
+        "recall_2m_2deg": {
+          "higher_is_better": true,
+          "coefficient": 0.8,
+          "description": "Share of queries (%) within 2 m and 2 deg under the degraded (+/-100 m) prior; the paper's tightest threshold."
+        },
+        "recall_3m_3deg": {
+          "higher_is_better": true,
+          "coefficient": 0.6,
+          "description": "Share of queries (%) within 3 m and 3 deg under the degraded (+/-100 m) prior (paper threshold)."
+        },
+        "recall_5m_5deg": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Share of queries (%) within 5 m and 5 deg under the degraded (+/-100 m) prior (paper threshold; gross-failure rate)."
+        },
+        "median_translation_error_m": {
+          "higher_is_better": false,
+          "coefficient": -0.4,
+          "description": "Median 3D camera-position error (m); per-query errors capped at 25 m (paper metric T.e.)."
+        },
+        "median_rotation_error_deg": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Median yaw error (deg); per-query errors capped at 25 deg (paper metric R.e.)."
+        },
+        "p90_translation_error_m": {
+          "higher_is_better": false,
+          "coefficient": -0.6,
+          "description": "90th-percentile position error (m), capped at 25 m; catches methods that fail a minority of queries (gym metric)."
+        },
+        "p90_rotation_error_deg": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "90th-percentile yaw error (deg), capped at 25 deg (gym metric)."
+        }
+      },
+      "results": {
+        "prior": {
+          "type": "baseline"
+        },
+        "lodloc": {
+          "type": "baseline",
+          "recall_2m_2deg": 0.31,
+          "recall_3m_3deg": 1.0,
+          "recall_5m_5deg": 1.81
+        },
+        "lodloc_v2_no_refine": {
+          "type": "baseline"
+        },
+        "lodloc_v2_no_select": {
+          "type": "baseline"
+        },
+        "lodloc_v2_full": {
+          "type": "proposed",
+          "recall_2m_2deg": 91.3,
+          "recall_3m_3deg": 95.1,
+          "recall_5m_5deg": 96.2
+        }
+      },
+      "_paper_table4_in_traj": {
+        "lodloc": {
+          "delta_30": [
+            6.86,
+            12.9,
+            20.9
+          ],
+          "delta_50": [
+            1.75,
+            4.24,
+            7.04
+          ],
+          "delta_100": [
+            0.31,
+            1.0,
+            1.81
+          ],
+          "delta_200": [
+            0.12,
+            0.19,
+            0.31
+          ]
+        },
+        "lodloc_v2_full": {
+          "delta_30": [
+            92.6,
+            97.1,
+            98.5
+          ],
+          "delta_50": [
+            91.3,
+            95.1,
+            96.7
+          ],
+          "delta_100": [
+            91.3,
+            95.1,
+            96.2
+          ],
+          "delta_200": [
+            90.3,
+            94.1,
+            95.2
+          ]
+        },
+        "_columns": "recall at (2 m, 2 deg) / (3 m, 3 deg) / (5 m, 5 deg), %"
       }
     }
   }

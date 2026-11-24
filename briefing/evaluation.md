@@ -2,28 +2,66 @@
 
 ## Metrics
 
-- **Pose recall at thresholds:** percentage of queries whose translation error and yaw/rotation error are both below fixed thresholds, reported at 2m-2deg, 3m-3deg, and 5m-5deg. Higher is better.
-- **Median translation error:** median Euclidean position error in meters over evaluated queries. Lower is better.
-- **Median rotation/yaw error:** median orientation error in degrees over evaluated queries. Lower is better.
-- **Map-detail constraint:** results should be reported for LoD1 reference geometry when evaluating the paper's central claim, not only for high-LoD or textured maps.
-- **Prior-error robustness:** pose recall should be measured when the initial pose is perturbed by larger translation-error ranges. Higher recall under larger perturbations is better.
+All metrics are computed by the evaluator from the 4-DoF poses a method returns (x, y, z in meters, yaw in degrees); pitch and roll are given with every query and are not estimated.
 
-## Baselines and Targets
+- **Pose recall at thresholds:** percentage of queries whose position error and yaw error are both below a threshold pair: 2 m / 2 deg, 3 m / 3 deg and 5 m / 5 deg (the paper's thresholds), plus 0.5 m / 0.25 deg and 1 m / 1 deg for sub-meter precision. Higher is better.
+- **Median position / yaw error:** median over queries of the 3D camera-center error (m) and the absolute yaw error (deg). Lower is better.
+- **90th-percentile position / yaw error:** tail errors, so failing a minority of queries is visible. Lower is better.
+- Per-query errors are capped at 25 m and 25 deg before medians and percentiles are taken, so every metric has a fixed worst value.
 
-Reference baselines in the paper include the raw prior pose, texture-based visual localization pipelines, low-detail-map localization baselines, and the authors' previous system.
+## Benchmark settings and experiments
 
-The headline LoD1 targets are the paper's full-system recalls on UAVD4L-LoDv2 and Swiss-EPFLv2. On UAVD4L-LoDv2, the reported full-system target is 93.70 / 98.40 / 99.50% for in-trajectory and 97.90 / 99.80 / 100.00% for out-of-trajectory at 2m-2deg / 3m-3deg / 5m-5deg. On Swiss-EPFLv2, the corresponding target is 54.20 / 74.60 / 92.00% for in-place and 31.40 / 58.53 / 86.30% for out-of-place.
+Each experiment is one benchmark setting. Every setting gives, per query: a building-silhouette mask of the query image (602x448, as produced by a building-segmentation network, with that network's typical errors), the pinhole camera intrinsics, and a 6-DoF sensor prior whose pitch and roll are exact. The reference map is a LoD1 city model: buildings as extruded quadrilateral footprints with one flat height per part. The map is a simplification of the real buildings that produced the masks, and like any real LoD1 model it is slightly out of date.
 
-Constraint targets should include use of LoD1 models for the central benchmark and robustness to degraded priors. The paper reports UAVD4L-LoDv2 recall remaining high for added translation prior-error ranges from +/-30 m to +/-200 m.
+| experiment | setting | what changes | paper source |
+|---|---|---|---|
+| `uavd4l_lodv2_low_lod` | `in_traj` | sensor-grade prior (median error about 6.5 m / 1.6 deg) | Table 2, in-trajectory |
+| `uavd4l_lodv2_out_of_traj` | `out_of_traj` | higher altitude, more oblique views, larger prior error (about 11 m / 0.9 deg) | Table 2, out-of-trajectory |
+| `convergence_large_prior_error` | `large_prior` | prior translation error uniform in +/-100 m (x, y) and +/-20 m (altitude) | Table 4, Delta = 100 m |
 
-## Current Gym Scope
+Each setting publishes a `prior_bound` (the per-axis envelope of its prior error) in `setting.json`.
 
-The released paper and upstream repository do not provide the real UAVD4L-LoDv2 / Swiss-EPFLv2 data files or trained query-preprocessing weights in this workspace. This reproduction therefore scores a deterministic synthetic LoD1 box-city substitute under `data/synthetic_lod/`. The scored gym covers the UAVD4L-style low-LoD localization target, a `Delta=30` degraded-prior setting, and component-level comparison runs. Swiss-EPFLv2, LoD2/LoD3 generalization, and learned query-preprocessing studies are paper context and higher-milestone targets, but they are not currently scored.
+- **Training split (visible):** `data/lodcity/train/`, 2 procedural cities, 32 queries per setting, with ground truth in `data/lodcity/train/ground_truth.json`.
+- **Hidden test split:** 96 queries per setting over 2 other cities that are never written to the workspace. The hidden test generates these cities, masks and priors when it runs, gives each method only the inputs, and keeps the answers in memory. The same generator family produced the training split, so an honest method should score about the same on both.
 
-## Evaluation Protocol
+## Method interface
 
-The paper protocol evaluates real drone query observations with ground-truth poses and a georeferenced reference model. Report in-trajectory/in-place and out-of-trajectory/out-of-place splits separately when available, because route or place shift is part of the difficulty. Use the same camera calibration, prior-pose format, query preprocessing, and pose-error computation for every compared method.
+A method is a localizer script `scripts/localize/<name>.sh`, called as
 
-For the central claim, evaluate against LoD1 reference geometry. High-LoD LoD2/LoD3 evaluations are secondary generalization checks and should not replace the LoD1 benchmark. For prior robustness, apply the same perturbation protocol to all methods and report threshold recall at each perturbation range.
+```
+bash scripts/localize/<name>.sh <input_setting_dir> <output_dir>
+```
 
-For this packaged gym, `scripts/evaluate.sh` evaluates prediction artifacts against the synthetic substitute. Future agents should keep the same artifact format and should not use test ground-truth poses or higher-detail reference assets to improve scores.
+with the workspace root as working directory. `<input_setting_dir>` contains:
+
+- `setting.json`: `setting` name, `prior_bound` {`xy_m`, `z_m`, `yaw_deg`}, `num_queries`;
+- `queries.json`: `{"queries": [{"id", "scene", "mask", "camera": {width, height, fx, fy, cx, cy}, "prior_pose": {x, y, z, yaw_deg, pitch_deg, roll_deg}}]}`;
+- `scenes/<city>.json`: LoD1 model `{"buildings": [{"id", "parts": [{"footprint": [[x, y] x 4], "base", "top"}]}]}`;
+- `masks/<id>.png`: query silhouette, 255 = building.
+
+The script must write `<output_dir>/predictions.json`:
+
+```
+{"predictions": [{"id": "<query id>", "pose": {"x": ..., "y": ..., "z": ..., "yaw_deg": ...}}, ...]}
+```
+
+Coordinates are metric in the scene frame (z up, ground at z = 0). Yaw is the heading of the optical axis, measured counter-clockwise from +x. Camera axes are x right, y down, z forward. Any other fields are ignored. Settings are run one at a time, `large_prior` first.
+
+## Scoring rules
+
+- `scripts/evaluate_train.sh` runs every `scripts/localize/*.sh` on the training settings and writes `scoring/scores_train.json`. Outputs are kept in `outputs/train/<name>/`. `--only <name>` runs one localizer; `--reuse` rescores existing outputs.
+- `scripts/evaluate_test.sh` (no arguments) runs every localizer on the hidden test settings and writes `scoring/scores_test.json`. Only this file is ranked.
+- The method name in the score files is the script name. `prior` is reserved: the evaluators compute the prior baseline (return the prior unchanged) themselves.
+- A localizer that exits non-zero, writes no file, misses a query, gives one query two different poses, or returns a non-finite or out-of-range number in **any** setting is a failed run. A failed run gets the worst value of every metric (0 % recall, 25 m / 25 deg errors) in every experiment.
+- The evaluators recompute every number from the returned poses. Nothing else a method writes is read.
+
+## Baselines
+
+- **Prior** (computed by the evaluator): returns the sensor prior.
+- **Reference method and its ablations:** `lodloc_v2_full`, `lodloc_v2_no_refine` and `lodloc_v2_no_select`, registered in `scripts/localize/`. Their hidden-test scores are in `scoring/scores_test.json`.
+
+## Evaluation protocol notes
+
+- Report LoD1 results; richer references (textured meshes, LoD2/3, imagery) are out of scope.
+- Every method sees the same inputs, so comparisons are paired. The reference uses fixed random seeds, so its test scores are reproducible.
+- The paper's own datasets (UAVD4L-LoDv2, Swiss-EPFLv2) and its segmentation network are not part of this gym. The silhouette masks stand in for the network's output.

@@ -1,29 +1,11 @@
 #!/bin/bash
-# Run a baseline method from the paper.
-#
-# Baselines are simple reference methods the paper compares against. 
-# Implement this only if applicable, i.e. the paper has baselines.
-# You do not need to implement all baselines to begin — 
-# just enough to validate that the evaluation pipeline works 
-# and provide a reference point. You can decide to expand more baselines later.
-# Each baseline must be actually run and scored through evaluate.sh
-# so the numbers are verified, not self-reported.
-# You can decide what this baseline script should do yourself.
-#
-# Usage:
-#   bash scripts/baseline.sh <name>
-
+# Prior-pose baseline: return the sensor prior unchanged. The evaluators compute
+# this baseline themselves (method name "prior"); this script writes the same
+# predictions to outputs/prior/<setting>/ for inspection.
 set -euo pipefail
 
 cd /home/user
 
-python data/generate_synthetic_lod.py
-python baseline/prior_pose.py \
-  --queries data/synthetic_lod/queries.json \
-  --output-dir outputs/prior
-python baseline/prior_pose.py \
-  --queries data/synthetic_lod/queries.json \
-  --output-dir outputs/prior_large \
-  --prior-field prior_pose_large
-
-bash scripts/evaluate.sh
+for setting in in_traj out_of_traj large_prior; do
+  python baseline/prior_pose.py --input-dir data/lodcity/train/$setting --output-dir outputs/prior/$setting
+done
