@@ -1,5 +1,3 @@
-action: submit
-gpus: 0
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Hardening job: smoke checks, write training split, official hidden test (reference + ablations), train scores, shortcut + variant runs through the new hidden test, rank proxy, end-to-end evaluate_test.sh determinism check. Resumable (cached runs)."
+notes: "Hardened: hidden in-memory test cities + localizer interface + fail-closed scoring; 3 experiments x 96 queries; reference regenerated from shipped method (deterministic); better variants +0.11..+0.19 vs seed std 0.018; all shortcuts closed (see HARDENING.md); compute budget left unbounded (documented)."
