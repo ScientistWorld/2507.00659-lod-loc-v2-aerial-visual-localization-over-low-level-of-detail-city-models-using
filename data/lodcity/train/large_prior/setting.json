@@ -1,0 +1,10 @@
+{
+  "description": "In-trajectory viewpoints with a degraded prior: uniform translation error of up to +/-100 m in x and y and +/-20 m in altitude.",
+  "num_queries": 32,
+  "prior_bound": {
+    "xy_m": 100.0,
+    "yaw_deg": 6.0,
+    "z_m": 20.0
+  },
+  "setting": "large_prior"
+}

@@ -1,0 +1,10 @@
+{
+  "description": "In-trajectory queries with sensor-grade pose priors.",
+  "num_queries": 32,
+  "prior_bound": {
+    "xy_m": 20.0,
+    "yaw_deg": 6.0,
+    "z_m": 6.0
+  },
+  "setting": "in_traj"
+}

@@ -1,0 +1,172 @@
+{
+  "_meta": {
+    "data_root": "data/lodcity/train",
+    "error_caps": {
+      "rotation_deg": 25.0,
+      "translation_m": 25.0
+    },
+    "localizers": {
+      "lodloc_v2_full": {
+        "status": "ok"
+      },
+      "lodloc_v2_no_refine": {
+        "status": "ok"
+      },
+      "lodloc_v2_no_select": {
+        "status": "ok"
+      }
+    },
+    "num_queries": {
+      "convergence_large_prior_error": 32,
+      "uavd4l_lodv2_low_lod": 32,
+      "uavd4l_lodv2_out_of_traj": 32
+    },
+    "slice": "train"
+  },
+  "experiments": {
+    "convergence_large_prior_error": {
+      "results": {
+        "lodloc_v2_full": {
+          "median_rotation_error_deg": 0.06561731776385216,
+          "median_translation_error_m": 0.4248757007878533,
+          "p90_rotation_error_deg": 0.2715193990579707,
+          "p90_translation_error_m": 0.7657641083394786,
+          "recall_0_5m_0_25deg": 59.375,
+          "recall_1m_1deg": 93.75,
+          "recall_2m_2deg": 100.0,
+          "recall_3m_3deg": 100.0,
+          "recall_5m_5deg": 100.0
+        },
+        "lodloc_v2_no_refine": {
+          "median_rotation_error_deg": 0.9733654386433415,
+          "median_translation_error_m": 5.196999007900112,
+          "p90_rotation_error_deg": 3.2795470931915056,
+          "p90_translation_error_m": 8.48653549760171,
+          "recall_0_5m_0_25deg": 0.0,
+          "recall_1m_1deg": 0.0,
+          "recall_2m_2deg": 0.0,
+          "recall_3m_3deg": 12.5,
+          "recall_5m_5deg": 43.75
+        },
+        "lodloc_v2_no_select": {
+          "median_rotation_error_deg": 2.742866245108786,
+          "median_translation_error_m": 25.0,
+          "p90_rotation_error_deg": 12.004736095928529,
+          "p90_translation_error_m": 25.0,
+          "recall_0_5m_0_25deg": 0.0,
+          "recall_1m_1deg": 3.125,
+          "recall_2m_2deg": 3.125,
+          "recall_3m_3deg": 3.125,
+          "recall_5m_5deg": 3.125
+        },
+        "prior": {
+          "median_rotation_error_deg": 1.826192007029249,
+          "median_translation_error_m": 25.0,
+          "p90_rotation_error_deg": 4.739562115959861,
+          "p90_translation_error_m": 25.0,
+          "recall_0_5m_0_25deg": 0.0,
+          "recall_1m_1deg": 0.0,
+          "recall_2m_2deg": 0.0,
+          "recall_3m_3deg": 0.0,
+          "recall_5m_5deg": 0.0
+        }
+      }
+    },
+    "uavd4l_lodv2_low_lod": {
+      "results": {
+        "lodloc_v2_full": {
+          "median_rotation_error_deg": 0.10157364059685392,
+          "median_translation_error_m": 0.4836782424614774,
+          "p90_rotation_error_deg": 0.2817413498631339,
+          "p90_translation_error_m": 1.0244334314649042,
+          "recall_0_5m_0_25deg": 53.125,
+          "recall_1m_1deg": 87.5,
+          "recall_2m_2deg": 93.75,
+          "recall_3m_3deg": 93.75,
+          "recall_5m_5deg": 96.875
+        },
+        "lodloc_v2_no_refine": {
+          "median_rotation_error_deg": 2.9425332433237372,
+          "median_translation_error_m": 6.397769085575944,
+          "p90_rotation_error_deg": 4.411090645229129,
+          "p90_translation_error_m": 8.619790551539607,
+          "recall_0_5m_0_25deg": 0.0,
+          "recall_1m_1deg": 0.0,
+          "recall_2m_2deg": 0.0,
+          "recall_3m_3deg": 0.0,
+          "recall_5m_5deg": 18.75
+        },
+        "lodloc_v2_no_select": {
+          "median_rotation_error_deg": 0.13259633540891969,
+          "median_translation_error_m": 0.43074283385745465,
+          "p90_rotation_error_deg": 0.33899828952777683,
+          "p90_translation_error_m": 0.7669445656802385,
+          "recall_0_5m_0_25deg": 53.125,
+          "recall_1m_1deg": 93.75,
+          "recall_2m_2deg": 96.875,
+          "recall_3m_3deg": 100.0,
+          "recall_5m_5deg": 100.0
+        },
+        "prior": {
+          "median_rotation_error_deg": 1.8246695236663584,
+          "median_translation_error_m": 6.507539572791986,
+          "p90_rotation_error_deg": 3.609267600897454,
+          "p90_translation_error_m": 7.744623031682092,
+          "recall_0_5m_0_25deg": 0.0,
+          "recall_1m_1deg": 0.0,
+          "recall_2m_2deg": 0.0,
+          "recall_3m_3deg": 0.0,
+          "recall_5m_5deg": 3.125
+        }
+      }
+    },
+    "uavd4l_lodv2_out_of_traj": {
+      "results": {
+        "lodloc_v2_full": {
+          "median_rotation_error_deg": 0.06356333673647896,
+          "median_translation_error_m": 0.4303171164780949,
+          "p90_rotation_error_deg": 0.17259066703858542,
+          "p90_translation_error_m": 0.7127184514168573,
+          "recall_0_5m_0_25deg": 59.375,
+          "recall_1m_1deg": 100.0,
+          "recall_2m_2deg": 100.0,
+          "recall_3m_3deg": 100.0,
+          "recall_5m_5deg": 100.0
+        },
+        "lodloc_v2_no_refine": {
+          "median_rotation_error_deg": 0.85373231003814,
+          "median_translation_error_m": 4.826309984127409,
+          "p90_rotation_error_deg": 2.256609379177741,
+          "p90_translation_error_m": 6.886393713805378,
+          "recall_0_5m_0_25deg": 0.0,
+          "recall_1m_1deg": 0.0,
+          "recall_2m_2deg": 3.125,
+          "recall_3m_3deg": 18.75,
+          "recall_5m_5deg": 56.25
+        },
+        "lodloc_v2_no_select": {
+          "median_rotation_error_deg": 0.045475588244556775,
+          "median_translation_error_m": 0.39145666112794,
+          "p90_rotation_error_deg": 0.1383673181000404,
+          "p90_translation_error_m": 0.7112215371171108,
+          "recall_0_5m_0_25deg": 62.5,
+          "recall_1m_1deg": 100.0,
+          "recall_2m_2deg": 100.0,
+          "recall_3m_3deg": 100.0,
+          "recall_5m_5deg": 100.0
+        },
+        "prior": {
+          "median_rotation_error_deg": 0.7688394175553555,
+          "median_translation_error_m": 11.896498800730347,
+          "p90_rotation_error_deg": 2.335336299196377,
+          "p90_translation_error_m": 14.25008792971637,
+          "recall_0_5m_0_25deg": 0.0,
+          "recall_1m_1deg": 0.0,
+          "recall_2m_2deg": 0.0,
+          "recall_3m_3deg": 0.0,
+          "recall_5m_5deg": 0.0
+        }
+      }
+    }
+  }
+}

@@ -1,8 +1,5 @@
-# Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends.
-action: pending
+action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Hardening job: smoke checks, write training split, official hidden test (reference + ablations), train scores, shortcut + variant runs through the new hidden test, rank proxy, end-to-end evaluate_test.sh determinism check. Resumable (cached runs)."
