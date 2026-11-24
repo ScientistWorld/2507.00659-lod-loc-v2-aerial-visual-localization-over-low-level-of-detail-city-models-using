@@ -37,3 +37,8 @@
 - Final verification kept the milestone at `core_claim_plus`.
 - Tightened method-agnostic documentation, made the reusable evaluator tolerant of future method names, removed generated Python caches, and verified `python validate.py --compare --post-design`.
 - The workspace is ready for gym use with the limitation that it scores a compact synthetic LoD1 substitute rather than the unreleased real UAV datasets.
+
+### [2026-11-24] - core_claim_plus (hardening, iteration 11)
+- Rebuilt the evaluation: the hidden test generates unseen procedural LoD1 cities, simulated segmentation masks and priors in memory, runs every `scripts/localize/*.sh`, and fails closed (worst values everywhere) on crashes or invalid poses. Details in `HARDENING.md`.
+- Scored experiments: in-trajectory (Table 2), out-of-trajectory (Table 2) and the Δ = ±100 m convergence basin (Table 4), 96 hidden queries each. The shipped method with the paper's settings reaches 97.9 / 100 / 93.8 % at 2 m / 2 deg. No-select collapses at Δ = 100 m (6.2 %), matching the paper's claim that coarse selection widens the basin.
+- Milestone kept at `core_claim_plus`: real datasets, Swiss-EPFL, LoD2/3 and the segmentation network are still not reproduced.

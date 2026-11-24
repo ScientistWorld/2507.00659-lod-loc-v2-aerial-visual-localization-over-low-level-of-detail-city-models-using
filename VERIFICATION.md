@@ -1,3 +1,5 @@
+> **Superseded (iteration 11):** the evaluation described below was replaced. See `HARDENING.md` for the current gym: hidden in-memory test cities, the `scripts/localize/` interface, and fail-closed scoring.
+
 # Verification Report
 
 ## Initial Assessment
