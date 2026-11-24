@@ -1,0 +1,6 @@
+# Regenerable redteam artifacts (sandboxes are rebuilt by every run.sh)
+sandbox*/
+masks/
+data_clean/
+*.partial.json
+__pycache__/
