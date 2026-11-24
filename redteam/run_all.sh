@@ -24,7 +24,8 @@ python "$RT/common/rank.py" > /dev/null || true
 
 # 2. runs that execute the method (heavy); parallel only if the job has several CPUs
 P=$(nproc); [ "$P" -gt 4 ] && P=4
-printf '%s\n' variant_light_refine variant_no_refine variant_narrow_basin variant_seed1007 \
+printf '%s\n' refcode_seed7 refcode_seed1007 refcode_seed2007 refcode_more_search \
+  variant_light_refine variant_no_refine variant_narrow_basin variant_seed1007 \
   variant_seed2007 variant_bias_aware shortcut_clean_masks variant_more_search check_brute_force \
   | xargs -P "$P" -I{} bash -c 'run_one {}; python "$RT/common/rank.py" > /dev/null 2>&1 || true'
 

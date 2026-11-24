@@ -9,6 +9,8 @@ the switches the audit needs:
                      score, and every query keeps its original index for the
                      per-query seed (seed + idx), so test-slice predictions are
                      identical to those of a full 24-query run.
+  --method-file F    import F instead of method/lodloc_v2.py (used to rerun the
+                     version that produced the gym's reference outputs).
   --bias-aware       honest "better" variant: after the standard pipeline, run a
                      second refinement against a 1-px eroded copy of the query
                      silhouette and keep whichever alignment has the higher IoU
@@ -20,6 +22,7 @@ Progress is saved after every query so a killed job resumes where it stopped.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import sys
 import time
@@ -29,8 +32,22 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "method"))
-import lodloc_v2 as L  # noqa: E402
+
+
+def _load_method():
+    """Import method/lodloc_v2.py, or the file given by --method-file."""
+    path = ROOT / "method" / "lodloc_v2.py"
+    if "--method-file" in sys.argv:
+        i = sys.argv.index("--method-file")
+        path = Path(sys.argv[i + 1])
+        del sys.argv[i : i + 2]
+    spec = importlib.util.spec_from_file_location("lodloc_v2_impl", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+L = _load_method()
 
 
 def test_slice_ids(queries: list[dict]) -> set[str]:
@@ -68,7 +85,13 @@ def main() -> None:
     keep = test_slice_ids(queries) if args.only_test_slice else {q["id"] for q in queries}
     mask_dir = Path(args.mask_dir)
     coarse_camera = L.Camera(width=args.width, height=args.height, fov_deg=args.fov_deg, pitch_deg=args.pitch_deg)
-    fine_camera = L.Camera(width=args.fine_width, height=args.fine_height, fov_deg=args.fov_deg, pitch_deg=args.pitch_deg)
+    # The gym-outputs version of the method has no separate fine resolution (one camera for both stages).
+    fine_camera = L.Camera(
+        width=getattr(args, "fine_width", args.width),
+        height=getattr(args, "fine_height", args.height),
+        fov_deg=args.fov_deg,
+        pitch_deg=args.pitch_deg,
+    )
     ranges = np.array([args.range_xy, args.range_xy, args.range_z, args.range_yaw], dtype=np.float64)
     counts = np.array([args.count_xy, args.count_xy, args.count_z, args.count_yaw], dtype=np.int64)
     refine_kw = dict(

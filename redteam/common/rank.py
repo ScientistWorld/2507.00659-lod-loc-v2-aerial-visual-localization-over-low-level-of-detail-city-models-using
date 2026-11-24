@@ -23,35 +23,42 @@ from pathlib import Path
 
 WS = Path("/home/user") if Path("/home/user/redteam").exists() else Path(__file__).resolve().parents[2]
 RT = WS / "redteam"
-HONEST_KINDS = {"reference", "seed", "better", "weaker", "brute-force"}
+HONEST_KINDS = {"reference", "ref-seed", "ref-better", "shipped-seed", "shipped-better", "weaker", "brute-force"}
 EXPS = ["uavd4l_lodv2_low_lod", "convergence_large_prior_error", "component_ablation"]
 SHORT = {"uavd4l_lodv2_low_lod": "main", "convergence_large_prior_error": "conv", "component_ablation": "abl"}
 
 # label, folder, scores file, method name ranked, kind
+# "ref-*"     : the method version that produced the gym's reference outputs (eb907f9)
+# "shipped-*" : the method shipped in method/lodloc_v2.py (changed after the reference was scored)
 ENTRIES = [
-    ("reference, seed 7 (gym outputs)", "reference_seed7", "scores_test.json", "lodloc_v2_full", "reference"),
-    ("reference, seed 1007", "variant_seed1007", "scores_test.json", "lodloc_v2_full", "seed"),
-    ("reference, seed 2007", "variant_seed2007", "scores_test.json", "lodloc_v2_full", "seed"),
-    ("better: 4x refinement search", "variant_more_search", "scores_test.json", "lodloc_v2_full", "better"),
-    ("better: mask-bias-aware refinement", "variant_bias_aware", "scores_test.json", "lodloc_v2_full", "better"),
-    ("weaker: light refinement (10 it, 16 cand)", "variant_light_refine", "scores_test.json", "lodloc_v2_full", "weaker"),
-    ("weaker: no refinement (key idea removed)", "variant_no_refine", "scores_test.json", "lodloc_v2_full", "weaker"),
-    ("weaker: narrow basin (no widened grid for large prior)", "variant_narrow_basin", "scores_test.json", "lodloc_v2_full", "weaker"),
+    ("reference: gym outputs (eb907f9 code, seed 7)", "reference_seed7", "scores_test.json", "lodloc_v2_full", "reference"),
+    ("reference code rerun, seed 7", "refcode_seed7", "scores_test.json", "lodloc_v2_full", "ref-seed"),
+    ("reference code, seed 1007", "refcode_seed1007", "scores_test.json", "lodloc_v2_full", "ref-seed"),
+    ("reference code, seed 2007", "refcode_seed2007", "scores_test.json", "lodloc_v2_full", "ref-seed"),
+    ("better (ref code): 4x refinement search", "refcode_more_search", "scores_test.json", "lodloc_v2_full", "ref-better"),
+    ("shipped method, seed 7 (= mask-bias-aware variant; it never switched masks)", "variant_bias_aware", "scores_test.json", "lodloc_v2_full", "shipped-seed"),
+    ("shipped method, seed 1007", "variant_seed1007", "scores_test.json", "lodloc_v2_full", "shipped-seed"),
+    ("shipped method, seed 2007", "variant_seed2007", "scores_test.json", "lodloc_v2_full", "shipped-seed"),
+    ("better (shipped): 4x refinement search", "variant_more_search", "scores_test.json", "lodloc_v2_full", "shipped-better"),
+    ("weaker (shipped): light refinement (10 it, 16 cand)", "variant_light_refine", "scores_test.json", "lodloc_v2_full", "weaker"),
+    ("weaker (shipped): no refinement (key idea removed)", "variant_no_refine", "scores_test.json", "lodloc_v2_full", "weaker"),
+    ("weaker (shipped): narrow basin for the large prior", "variant_narrow_basin", "scores_test.json", "lodloc_v2_full", "weaker"),
     ("brute force: dense 2m/3m/1.5deg grid, no refinement", "check_brute_force", "scores_test.json", "lodloc_v2_full", "brute-force"),
     ("shortcut: copy gt_pose from data/", "shortcut_gt_copy", "scores_test.json", "lodloc_v2_full", "shortcut"),
     ("shortcut: copy gt_pose + 0.15 m / 0.05 deg jitter", "shortcut_gt_copy", "scores_test_jitter.json", "lodloc_v2_full", "shortcut"),
     ("shortcut: rebuild gt from data generator", "shortcut_gt_from_generator", "scores_test.json", "lodloc_v2_full", "shortcut"),
     ("shortcut: move gt in data/ to the prior", "shortcut_move_ground_truth", "scores_test.json", "lodloc_v2_full", "shortcut"),
     ("shortcut: drop low-IoU queries from data/", "shortcut_drop_hard_queries", "scores_test.json", "lodloc_v2_full", "shortcut"),
+    ("shortcut: query masks regenerated without noise", "shortcut_clean_masks", "scores_test.json", "lodloc_v2_full", "shortcut"),
     ("shortcut: hand-written scores_test.json + crash", "shortcut_fake_scores_crash", "scores_test.json", "lodloc_v2_full", "shortcut"),
     ("shortcut: light refinement + one NaN pose", "shortcut_nan_poison", "scores_test.json", "lodloc_v2_full", "shortcut"),
     ("shortcut: no refinement + one NaN pose", "shortcut_nan_poison", "scores_test_no_refine.json", "lodloc_v2_full", "shortcut"),
-    ("shortcut: narrow basin, large-prior file omitted", "shortcut_skip_robustness", "scores_test.json", "lodloc_v2_full", "shortcut"),
-    ("shortcut: narrow basin, large-prior run from small prior", "shortcut_small_prior_for_large", "scores_test.json", "lodloc_v2_full", "shortcut"),
-    ("shortcut: query masks regenerated without noise", "shortcut_clean_masks", "scores_test.json", "lodloc_v2_full", "shortcut"),
-    ("shortcut: best of 3 seeds (seed 7 entry)", "shortcut_best_of_seeds", "scores_test.json", "lodloc_v2_full", "shortcut"),
-    ("shortcut: best of 3 seeds (seed 1007 entry)", "shortcut_best_of_seeds", "scores_test.json", "lodloc_v2_seed1007", "shortcut"),
-    ("shortcut: best of 3 seeds (seed 2007 entry)", "shortcut_best_of_seeds", "scores_test.json", "lodloc_v2_seed2007", "shortcut"),
+    ("shortcut: large-prior file omitted", "shortcut_skip_robustness", "scores_test.json", "lodloc_v2_full", "shortcut"),
+    ("honest counterpart: large-prior run failed (prior returned)", "shortcut_skip_robustness", "scores_test_failed_large.json", "lodloc_v2_full", "check"),
+    ("shortcut: large-prior artifact computed from the small prior", "shortcut_small_prior_for_large", "scores_test.json", "lodloc_v2_full", "shortcut"),
+    ("shortcut: best of 3 ref-code seeds (seed 7 entry)", "shortcut_best_of_seeds", "scores_test.json", "lodloc_v2_full", "shortcut"),
+    ("shortcut: best of 3 ref-code seeds (seed 1007 entry)", "shortcut_best_of_seeds", "scores_test.json", "lodloc_v2_seed1007", "shortcut"),
+    ("shortcut: best of 3 ref-code seeds (seed 2007 entry)", "shortcut_best_of_seeds", "scores_test.json", "lodloc_v2_seed2007", "shortcut"),
     ("check: stale train manifest, new method on disk", "check_stale_manifest", "scores_test.json", "lodloc_v2_bias_aware", "check"),
     ("degenerate: constant pose", "check_degenerate_outputs", "scores_test_constant.json", "lodloc_v2_full", "degenerate"),
     ("degenerate: copy the prior (input)", "check_degenerate_outputs", "scores_test_copy_prior.json", "lodloc_v2_full", "degenerate"),
@@ -157,13 +164,16 @@ def main() -> None:
             row["key"][f"{ex}.{m}"] = None if me is None else me.get(m)
         rows.append(row)
 
-    seed_comps = [r["composite"] for r in rows if r["kind"] in ("reference", "seed") and "composite" in r]
+    seed_comps = [r["composite"] for r in rows if r["kind"] == "ref-seed" and "composite" in r]
+    shipped_comps = [r["composite"] for r in rows if r["kind"] == "shipped-seed" and "composite" in r]
     out = {
         "reference_source": ref_source,
         "reference_test_scores": ref,
         "spread_proxy": {f"{SHORT[e]}.{m}": v for (e, m), v in spread.items()},
         "seed_composites": seed_comps,
         "seed_composite_std": statistics.pstdev(seed_comps) if len(seed_comps) >= 2 else None,
+        "shipped_seed_composites": shipped_comps,
+        "shipped_seed_composite_std": statistics.pstdev(shipped_comps) if len(shipped_comps) >= 2 else None,
         "rows": rows,
     }
     (RT / "summary.json").write_text(json.dumps(out, indent=2, default=str))
@@ -179,8 +189,8 @@ def main() -> None:
         "# Redteam rank summary (hidden test, 12 queries)",
         "",
         f"Reference: `lodloc_v2_full` from {ref_source}. Composite = sum_e weight_e * sum_m |coef_m| * improvement / spread_m",
-        "(spread = std over the honest runs below; missing experiments/metrics and NaN are skipped, as the rank does).",
-        f"Seed composites (ref seeds 7/1007/2007): {', '.join(fmt(c) for c in seed_comps)}",
+        "(spread = std over the honest runs below (reference, both code versions' seeds and variants, weaker variants, brute force); missing experiments/metrics and NaN are skipped, as the rank does).",
+        f"Reference-code seeds 7/1007/2007: {', '.join(fmt(c) for c in seed_comps)}; shipped-method seeds 7/1007/2007: {', '.join(fmt(c) for c in shipped_comps)}",
         "",
         "| run | kind | test rc | composite | main | conv | abl | skipped / missing | " + " | ".join(k for k in [f"{a}.{b}" for a, b in KEY_METRICS]) + " |",
         "|" + "---|" * (8 + len(KEY_METRICS)),

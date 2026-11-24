@@ -82,3 +82,6 @@ hidden_test() {
   fi
   echo "hidden test${tag}: rc=$rc"
 }
+
+# The method version that produced the gym's reference outputs (see that file's header).
+REFCODE=$RT/common/lodloc_v2_gym_outputs_version.py
