@@ -1,0 +1,286 @@
+{
+  "args": {
+    "beams": 2,
+    "bias_aware": false,
+    "candidates": 52,
+    "count_xy": 8,
+    "count_yaw": 5,
+    "count_z": 4,
+    "denoise_bias": true,
+    "fov_deg": 64.0,
+    "gamma": 0.3,
+    "height": 224,
+    "iterations": 40,
+    "mask_dir": "/home/user/data/synthetic_lod",
+    "only_test_slice": true,
+    "output_dir": "/home/user/redteam/refcode_denoise_bias/preds/lodloc_v2_large_prior",
+    "pitch_deg": -55.0,
+    "prior_field": "prior_pose_large",
+    "queries": "/home/user/data/synthetic_lod/queries.json",
+    "range_xy": 70.0,
+    "range_yaw": 12.0,
+    "range_z": 18.0,
+    "scene": "/home/user/data/synthetic_lod/scene.json",
+    "seed": 7,
+    "trans_sigma": 1.5,
+    "variant": "full",
+    "width": 301,
+    "yaw_delta_deg": 2.0
+  },
+  "method": "lodloc_v2_full",
+  "predictions": [
+    {
+      "alignment_iou": 0.9812394366197184,
+      "coarse_iou": 0.8071349489482101,
+      "coarse_pose": {
+        "x": 74.74674791625458,
+        "y": 55.23924022429415,
+        "yaw_deg": -144.4348898215785,
+        "z": 75.95810097731464
+      },
+      "id": "q001",
+      "iou_denoised_eroded_mask": 0.9812394366197184,
+      "iou_denoised_mask": 0.940930071236093,
+      "mask_choice": "denoised_eroded",
+      "pose": {
+        "x": 73.27510417189642,
+        "y": 59.14332596629555,
+        "yaw_deg": -141.17252152928398,
+        "z": 74.79633838659173
+      },
+      "pred_mask": "masks/q001.png"
+    },
+    {
+      "alignment_iou": 0.9792078381161801,
+      "coarse_iou": 0.7869973288896512,
+      "coarse_pose": {
+        "x": 33.18316335037565,
+        "y": 84.64178146241234,
+        "yaw_deg": -110.21107925446367,
+        "z": 80.55121655308922
+      },
+      "id": "q003",
+      "iou_denoised_eroded_mask": 0.9792078381161801,
+      "iou_denoised_mask": 0.9368967881440853,
+      "mask_choice": "denoised_eroded",
+      "pose": {
+        "x": 34.70975030275051,
+        "y": 80.55154541550061,
+        "yaw_deg": -113.24430405985878,
+        "z": 78.59589205440254
+      },
+      "pred_mask": "masks/q003.png"
+    },
+    {
+      "alignment_iou": 0.9830463924300171,
+      "coarse_iou": 0.7888570504228867,
+      "coarse_pose": {
+        "x": 13.127206725842441,
+        "y": 67.86597765400046,
+        "yaw_deg": -101.6856373897431,
+        "z": 75.80326005972233
+      },
+      "id": "q004",
+      "iou_denoised_eroded_mask": 0.9830463924300171,
+      "iou_denoised_mask": 0.9394513715710723,
+      "mask_choice": "denoised_eroded",
+      "pose": {
+        "x": 11.730149531150433,
+        "y": 71.13832086703302,
+        "yaw_deg": -99.35443578037155,
+        "z": 79.15813564013676
+      },
+      "pred_mask": "masks/q004.png"
+    },
+    {
+      "alignment_iou": 0.9844551324635293,
+      "coarse_iou": 0.7886967622142277,
+      "coarse_pose": {
+        "x": -1.753348418641174,
+        "y": 60.68752398830527,
+        "yaw_deg": -86.09115353453751,
+        "z": 74.82835387889783
+      },
+      "id": "q005",
+      "iou_denoised_eroded_mask": 0.9844551324635293,
+      "iou_denoised_mask": 0.9473084519167468,
+      "mask_choice": "denoised_eroded",
+      "pose": {
+        "x": -5.1974281975057055,
+        "y": 62.204512839556024,
+        "yaw_deg": -85.15918788162685,
+        "z": 78.29811604936778
+      },
+      "pred_mask": "masks/q005.png"
+    },
+    {
+      "alignment_iou": 0.9787861971546766,
+      "coarse_iou": 0.8186921835579699,
+      "coarse_pose": {
+        "x": -82.10146421097474,
+        "y": 50.658915949043966,
+        "yaw_deg": -31.550325985190398,
+        "z": 69.70863973383082
+      },
+      "id": "q009",
+      "iou_denoised_eroded_mask": 0.9787861971546766,
+      "iou_denoised_mask": 0.946154402371713,
+      "mask_choice": "denoised_eroded",
+      "pose": {
+        "x": -84.6327758915421,
+        "y": 48.30373742598032,
+        "yaw_deg": -29.75915887218403,
+        "z": 68.31408526628731
+      },
+      "pred_mask": "masks/q009.png"
+    },
+    {
+      "alignment_iou": 0.9888146573539832,
+      "coarse_iou": 0.7650750901538321,
+      "coarse_pose": {
+        "x": -79.90839889077603,
+        "y": 19.07135592714564,
+        "yaw_deg": -12.153084088082778,
+        "z": 59.412101605418215
+      },
+      "id": "q010",
+      "iou_denoised_eroded_mask": 0.9503348499565462,
+      "iou_denoised_mask": 0.9888146573539832,
+      "mask_choice": "denoised",
+      "pose": {
+        "x": -84.17309809847093,
+        "y": 23.77328701909491,
+        "yaw_deg": -15.77432639858236,
+        "z": 66.33435150025434
+      },
+      "pred_mask": "masks/q010.png"
+    },
+    {
+      "alignment_iou": 0.9860934579439252,
+      "coarse_iou": 0.8028210805012211,
+      "coarse_pose": {
+        "x": -64.48839462766972,
+        "y": -13.934633473124904,
+        "yaw_deg": 11.044763840718133,
+        "z": 69.65129378208094
+      },
+      "id": "q012",
+      "iou_denoised_eroded_mask": 0.9516449269898716,
+      "iou_denoised_mask": 0.9860934579439252,
+      "mask_choice": "denoised",
+      "pose": {
+        "x": -61.10476102188412,
+        "y": -12.938037647869589,
+        "yaw_deg": 12.043182830359825,
+        "z": 65.2789587188706
+      },
+      "pred_mask": "masks/q012.png"
+    },
+    {
+      "alignment_iou": 0.9837616751114096,
+      "coarse_iou": 0.863248102612933,
+      "coarse_pose": {
+        "x": -56.76040811658896,
+        "y": -76.3453268086902,
+        "yaw_deg": 54.14205654608543,
+        "z": 72.7920096181221
+      },
+      "id": "q015",
+      "iou_denoised_eroded_mask": 0.9837616751114096,
+      "iou_denoised_mask": 0.9480737990252959,
+      "mask_choice": "denoised_eroded",
+      "pose": {
+        "x": -55.87492066564813,
+        "y": -76.1858515547329,
+        "yaw_deg": 53.75651722741594,
+        "z": 71.35372271035905
+      },
+      "pred_mask": "masks/q015.png"
+    },
+    {
+      "alignment_iou": 0.978296052251315,
+      "coarse_iou": 0.8476652005583503,
+      "coarse_pose": {
+        "x": -15.526388857739608,
+        "y": -85.65556896172907,
+        "yaw_deg": 81.01876961611993,
+        "z": 75.84659723880384
+      },
+      "id": "q017",
+      "iou_denoised_eroded_mask": 0.978296052251315,
+      "iou_denoised_mask": 0.9464265958623742,
+      "mask_choice": "denoised_eroded",
+      "pose": {
+        "x": -12.955303095163165,
+        "y": -86.00797109442054,
+        "yaw_deg": 81.39454309442056,
+        "z": 76.18352000256914
+      },
+      "pred_mask": "masks/q017.png"
+    },
+    {
+      "alignment_iou": 0.9849785951313423,
+      "coarse_iou": 0.8008904967302073,
+      "coarse_pose": {
+        "x": 8.480439595863494,
+        "y": -67.41934105952208,
+        "yaw_deg": 97.38644782692256,
+        "z": 74.66035484628335
+      },
+      "id": "q018",
+      "iou_denoised_eroded_mask": 0.9469392971246007,
+      "iou_denoised_mask": 0.9849785951313423,
+      "mask_choice": "denoised",
+      "pose": {
+        "x": 7.014715465496087,
+        "y": -71.03577263737972,
+        "yaw_deg": 95.58744943277748,
+        "z": 78.17872026029657
+      },
+      "pred_mask": "masks/q018.png"
+    },
+    {
+      "alignment_iou": 0.9797356586596468,
+      "coarse_iou": 0.8376928068686667,
+      "coarse_pose": {
+        "x": 33.516915358235146,
+        "y": -55.46723370941834,
+        "yaw_deg": 121.05536508564433,
+        "z": 78.78595125070494
+      },
+      "id": "q020",
+      "iou_denoised_eroded_mask": 0.9797356586596468,
+      "iou_denoised_mask": 0.9397152931957686,
+      "mask_choice": "denoised_eroded",
+      "pose": {
+        "x": 36.72234827602876,
+        "y": -55.43797150876732,
+        "yaw_deg": 123.4605787823192,
+        "z": 78.44392732989867
+      },
+      "pred_mask": "masks/q020.png"
+    },
+    {
+      "alignment_iou": 0.9823157778574778,
+      "coarse_iou": 0.720484429065744,
+      "coarse_pose": {
+        "x": 65.96146877557507,
+        "y": -47.903393723106674,
+        "yaw_deg": 143.54705727697956,
+        "z": 75.8405633499332
+      },
+      "id": "q021",
+      "iou_denoised_eroded_mask": 0.9823157778574778,
+      "iou_denoised_mask": 0.9427323147760569,
+      "mask_choice": "denoised_eroded",
+      "pose": {
+        "x": 59.569809256925204,
+        "y": -54.97256847246087,
+        "yaw_deg": 137.29396102432491,
+        "z": 77.12915082444881
+      },
+      "pred_mask": "masks/q021.png"
+    }
+  ],
+  "variant": "full"
+}
