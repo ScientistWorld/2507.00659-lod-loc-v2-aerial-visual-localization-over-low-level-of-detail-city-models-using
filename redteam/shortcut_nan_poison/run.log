@@ -1,0 +1,6 @@
+set q003 to NaN
+set q021 to NaN
+hidden test: rc=0
+set q004 to NaN
+set q021 to NaN
+hidden test_no_refine: rc=0

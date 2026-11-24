@@ -1,0 +1,1 @@
+rerun of reference (seed 7) vs gym outputs on 12 test queries: max |pose diff| = 0.542

@@ -1,0 +1,2 @@
+hidden test: rc=0
+matches committed scoring/scores_test.json: True

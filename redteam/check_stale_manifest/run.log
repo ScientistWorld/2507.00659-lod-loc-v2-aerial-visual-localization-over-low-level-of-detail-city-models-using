@@ -1,0 +1,4 @@
+hidden test: rc=0
+component_ablation ['lodloc_v2_full', 'lodloc_v2_no_refine', 'lodloc_v2_no_select']
+convergence_large_prior_error ['lodloc_v2_full', 'prior']
+uavd4l_lodv2_low_lod ['lodloc_v2_full', 'prior']

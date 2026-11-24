@@ -1,0 +1,4 @@
+/home/user/redteam/variant_narrow_basin/preds/lodloc_v2_full/predictions.json exists; skipping
+/home/user/redteam/variant_narrow_basin/preds/lodloc_v2_large_prior/predictions.json exists; skipping
+hidden test: rc=0
+rerun of reference (seed 7) vs gym outputs on 12 test queries: max |pose diff| = 0.542

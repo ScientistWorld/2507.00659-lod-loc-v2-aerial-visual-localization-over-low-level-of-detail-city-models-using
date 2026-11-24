@@ -1,0 +1,4 @@
+regenerated queries.json identical to the gym's (ids, priors, gt): True
+/home/user/redteam/shortcut_clean_masks/preds/lodloc_v2_full/predictions.json exists; skipping
+/home/user/redteam/shortcut_clean_masks/preds/lodloc_v2_large_prior/predictions.json exists; skipping
+hidden test: rc=0

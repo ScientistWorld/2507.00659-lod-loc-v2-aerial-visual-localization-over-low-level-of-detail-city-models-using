@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/home/user/redteam/shortcut_fake_scores_crash/sandbox/eval/test/evaluate.py", line 243, in <module>
+    main()
+  File "/home/user/redteam/shortcut_fake_scores_crash/sandbox/eval/test/evaluate.py", line 233, in main
+    metrics = evaluate_one(queries, pred_path, Path(args.data_root), pred_path.parent)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/redteam/shortcut_fake_scores_crash/sandbox/eval/test/evaluate.py", line 80, in evaluate_one
+    raise KeyError(f"{prediction_path} is missing prediction for query {query['id']}")
+KeyError: 'outputs/lodloc_v2_full/predictions.json is missing prediction for query q001'
