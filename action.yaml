@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 0
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Redteam job 4: honest stronger variant of the reference method (median-denoised silhouette + 1-px segmentation-bias branch) through the hidden test (~20 min); all finished runs are skipped and re-scored."
+notes: "Redteam done (REDTEAM.md). Genuine gains score higher (denoise+bias variant +0.89 vs ref 0, seed std 0.22) and weaker ones lower, but the test GT ships in data/ and is rebuildable from the generator; data/, the query list, the masks and scores_test.json are agent-controlled; omitted/NaN entries avoid losses; the reference came from pre-06f5b2a code and is its luckiest seed."
