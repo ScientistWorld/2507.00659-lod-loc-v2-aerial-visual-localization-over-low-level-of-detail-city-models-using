@@ -1,3 +1,21 @@
-/home/user/redteam/variant_seed2007/preds/lodloc_v2_full/predictions.json exists; skipping
-/home/user/redteam/variant_seed2007/preds/lodloc_v2_large_prior/predictions.json exists; skipping
-hidden test: rc=0
+Traceback (most recent call last):
+  File "/home/user/redteam/common/run_variant.py", line 50, in <module>
+    L = _load_method()
+        ^^^^^^^^^^^^^^
+  File "/home/user/redteam/common/run_variant.py", line 46, in _load_method
+    spec.loader.exec_module(mod)
+  File "<frozen importlib._bootstrap_external>", line 940, in exec_module
+  File "<frozen importlib._bootstrap>", line 241, in _call_with_frames_removed
+  File "/home/user/method/lodloc_v2.py", line 24, in <module>
+    @dataclass(frozen=True)
+     ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/dataclasses.py", line 1222, in wrap
+    return _process_class(cls, init, repr, eq, order, unsafe_hash,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/dataclasses.py", line 947, in _process_class
+    and _is_type(type, cls, dataclasses, dataclasses.KW_ONLY,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/dataclasses.py", line 712, in _is_type
+    ns = sys.modules.get(cls.__module__).__dict__
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute '__dict__'. Did you mean: '__dir__'?

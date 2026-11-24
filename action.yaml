@@ -5,4 +5,4 @@ action: submit
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Redteam audit: hidden-test runs of 3 reference seeds, 2 stronger and 3 weaker method variants, a brute-force grid, and 12 shortcut/check runs (redteam/run_all.sh). CPU only, resumable."
+notes: "Redteam job 2: rerun the method version that produced the gym's reference outputs (eb907f9) with seeds 7/1007/2007 and a 4x-search variant through the hidden test; rerun best-of-seeds and the failed-large-prior counterpart. Finished runs from job 1 are skipped."

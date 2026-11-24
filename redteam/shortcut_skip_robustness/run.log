@@ -1,1 +1,2 @@
 hidden test: rc=0
+hidden test_failed_large: rc=0

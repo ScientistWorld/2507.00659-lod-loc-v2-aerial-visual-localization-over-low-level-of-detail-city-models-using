@@ -1,0 +1,873 @@
+{
+  "reference_source": "redteam/reference_seed7/scores_test.json",
+  "reference_test_scores": {
+    "uavd4l_lodv2_low_lod": {
+      "mean_alignment_iou": 0.9412942420184728,
+      "median_rotation_error_deg": 0.10791747439839128,
+      "median_translation_error_m": 0.39382193839352986,
+      "p90_rotation_error_deg": 0.3208188753602969,
+      "p90_translation_error_m": 0.7450017361638199,
+      "recall_0_5m_0_25deg": 75.0,
+      "recall_1m_1deg": 100.0,
+      "recall_2m_2deg": 100.0,
+      "recall_3m_3deg": 100.0,
+      "recall_5m_5deg": 100.0
+    },
+    "convergence_large_prior_error": {
+      "mean_alignment_iou": 0.9409306956628417,
+      "median_rotation_error_deg": 0.13599184816042964,
+      "median_translation_error_m": 0.3453690187961365,
+      "p90_rotation_error_deg": 0.23552302680879508,
+      "p90_translation_error_m": 0.4885777406598963,
+      "recall_0_5m_0_25deg": 83.33333333333334,
+      "recall_1m_1deg": 100.0,
+      "recall_2m_2deg": 100.0,
+      "recall_3m_3deg": 100.0,
+      "recall_5m_5deg": 100.0
+    },
+    "component_ablation": {
+      "mean_alignment_iou": 0.9412942420184728,
+      "median_rotation_error_deg": 0.10791747439839128,
+      "median_translation_error_m": 0.39382193839352986,
+      "p90_rotation_error_deg": 0.3208188753602969,
+      "p90_translation_error_m": 0.7450017361638199,
+      "recall_0_5m_0_25deg": 75.0,
+      "recall_1m_1deg": 100.0,
+      "recall_2m_2deg": 100.0,
+      "recall_3m_3deg": 100.0,
+      "recall_5m_5deg": 100.0
+    }
+  },
+  "spread_proxy": {
+    "main.recall_0_5m_0_25deg": 26.771911657038814,
+    "main.recall_1m_1deg": 35.23388442674157,
+    "main.recall_2m_2deg": 31.2079621228754,
+    "main.recall_3m_3deg": 25.99197934744111,
+    "main.recall_5m_5deg": 18.33239803076234,
+    "main.median_translation_error_m": 1.5033398634635602,
+    "main.median_rotation_error_deg": 0.719599309601904,
+    "main.p90_translation_error_m": 2.1616105254518887,
+    "main.p90_rotation_error_deg": 1.1234487414710397,
+    "conv.recall_0_5m_0_25deg": 23.844839879707497,
+    "conv.recall_1m_1deg": 32.92391797766481,
+    "conv.recall_2m_2deg": 30.02819855291578,
+    "conv.recall_3m_3deg": 24.803918541230537,
+    "conv.recall_5m_5deg": 11.023963796102464,
+    "conv.median_translation_error_m": 1.4276499454303004,
+    "conv.median_rotation_error_deg": 0.6390590631767011,
+    "conv.p90_translation_error_m": 2.760121071139687,
+    "conv.p90_rotation_error_deg": 1.1109830059497303,
+    "abl.recall_0_5m_0_25deg": 26.771911657038814,
+    "abl.recall_1m_1deg": 35.23388442674157,
+    "abl.recall_2m_2deg": 31.2079621228754,
+    "abl.recall_3m_3deg": 25.99197934744111,
+    "abl.recall_5m_5deg": 18.33239803076234,
+    "abl.median_translation_error_m": 1.5033398634635602,
+    "abl.median_rotation_error_deg": 0.719599309601904,
+    "abl.p90_translation_error_m": 2.1616105254518887,
+    "abl.p90_rotation_error_deg": 1.1234487414710397
+  },
+  "seed_composites": [],
+  "seed_composite_std": null,
+  "shipped_seed_composites": [
+    -0.9324990713928282,
+    -0.790003705183705,
+    -1.0535353478005656
+  ],
+  "shipped_seed_composite_std": 0.10770517178238784,
+  "rows": [
+    {
+      "label": "reference: gym outputs (eb907f9 code, seed 7)",
+      "folder": "reference_seed7",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "reference",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": 0.0,
+      "parts": {
+        "main": 0.0,
+        "conv": 0.0,
+        "abl": 0.0
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 75.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.39382193839352986,
+        "main.median_rotation_error_deg": 0.10791747439839128,
+        "main.p90_translation_error_m": 0.7450017361638199,
+        "conv.recall_0_5m_0_25deg": 83.33333333333334,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.3453690187961365
+      }
+    },
+    {
+      "label": "reference code rerun, seed 7",
+      "folder": "refcode_seed7",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "ref-seed",
+      "hidden_test_rc": "-",
+      "present": false
+    },
+    {
+      "label": "reference code, seed 1007",
+      "folder": "refcode_seed1007",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "ref-seed",
+      "hidden_test_rc": "-",
+      "present": false
+    },
+    {
+      "label": "reference code, seed 2007",
+      "folder": "refcode_seed2007",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "ref-seed",
+      "hidden_test_rc": "-",
+      "present": false
+    },
+    {
+      "label": "better (ref code): 4x refinement search",
+      "folder": "refcode_more_search",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "ref-better",
+      "hidden_test_rc": "-",
+      "present": false
+    },
+    {
+      "label": "shipped method, seed 7 (= mask-bias-aware variant; it never switched masks)",
+      "folder": "variant_bias_aware",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shipped-seed",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -0.9324990713928282,
+      "parts": {
+        "main": -0.7919820631728633,
+        "conv": -1.3540500960527224,
+        "abl": -0.7919820631728633
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 50.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.3540101014076011,
+        "main.median_rotation_error_deg": 0.10683360660421215,
+        "main.p90_translation_error_m": 0.536389652783843,
+        "conv.recall_0_5m_0_25deg": 50.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.4195230125517895
+      }
+    },
+    {
+      "label": "shipped method, seed 1007",
+      "folder": "variant_seed1007",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shipped-seed",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -0.790003705183705,
+      "parts": {
+        "main": -0.6202613699979688,
+        "conv": -1.2992307107409133,
+        "abl": -0.6202613699979688
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 58.333333333333336,
+        "main.recall_1m_1deg": 91.66666666666666,
+        "main.median_translation_error_m": 0.3500891517071367,
+        "main.median_rotation_error_deg": 0.1026897602457808,
+        "main.p90_translation_error_m": 0.7628467935182277,
+        "conv.recall_0_5m_0_25deg": 50.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.40612857494050947
+      }
+    },
+    {
+      "label": "shipped method, seed 2007",
+      "folder": "variant_seed2007",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shipped-seed",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -1.0535353478005656,
+      "parts": {
+        "main": -0.9764171559024658,
+        "conv": -1.284889923494865,
+        "abl": -0.9764171559024658
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 50.0,
+        "main.recall_1m_1deg": 91.66666666666666,
+        "main.median_translation_error_m": 0.4879432028184061,
+        "main.median_rotation_error_deg": 0.1592210174467823,
+        "main.p90_translation_error_m": 0.7696067451822443,
+        "conv.recall_0_5m_0_25deg": 50.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.43193340032001815
+      }
+    },
+    {
+      "label": "better (shipped): 4x refinement search",
+      "folder": "variant_more_search",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shipped-better",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -0.12414328874378464,
+      "parts": {
+        "main": 0.048496118797717966,
+        "conv": -0.6420615113682925,
+        "abl": 0.048496118797717966
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 75.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.37725544688198176,
+        "main.median_rotation_error_deg": 0.07509266823366545,
+        "main.p90_translation_error_m": 0.612692655109868,
+        "conv.recall_0_5m_0_25deg": 66.66666666666666,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.406844150433174
+      }
+    },
+    {
+      "label": "weaker (shipped): light refinement (10 it, 16 cand)",
+      "folder": "variant_light_refine",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "weaker",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -2.911530233132038,
+      "parts": {
+        "main": -2.8013521214948027,
+        "conv": -3.2420645680437428,
+        "abl": -2.8013521214948027
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 25.0,
+        "main.recall_1m_1deg": 75.0,
+        "main.median_translation_error_m": 0.6082763076534856,
+        "main.median_rotation_error_deg": 0.18250361621554134,
+        "main.p90_translation_error_m": 2.275702993976131,
+        "conv.recall_0_5m_0_25deg": 25.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.5372428433966218
+      }
+    },
+    {
+      "label": "weaker (shipped): no refinement (key idea removed)",
+      "folder": "variant_no_refine",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "weaker",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -14.589470536863544,
+      "parts": {
+        "main": -14.545093808248385,
+        "conv": -14.722600722709018,
+        "abl": -14.545093808248385
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 0.0,
+        "main.recall_1m_1deg": 0.0,
+        "main.median_translation_error_m": 5.217820699609936,
+        "main.median_rotation_error_deg": 2.420313738914288,
+        "main.p90_translation_error_m": 7.629113550887151,
+        "conv.recall_0_5m_0_25deg": 0.0,
+        "conv.recall_5m_5deg": 66.66666666666666,
+        "conv.median_translation_error_m": 4.74351377563533
+      }
+    },
+    {
+      "label": "weaker (shipped): narrow basin for the large prior",
+      "folder": "variant_narrow_basin",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "weaker",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -0.8522210595349351,
+      "parts": {
+        "main": -0.7919820631728633,
+        "conv": -1.0329380486211504,
+        "abl": -0.7919820631728633
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 50.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.3540101014076011,
+        "main.median_rotation_error_deg": 0.10683360660421215,
+        "main.p90_translation_error_m": 0.536389652783843,
+        "conv.recall_0_5m_0_25deg": 58.333333333333336,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.4591151167783547
+      }
+    },
+    {
+      "label": "brute force: dense 2m/3m/1.5deg grid, no refinement",
+      "folder": "check_brute_force",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "brute-force",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -3.039379992727221,
+      "parts": {
+        "main": -4.052506656969628,
+        "abl": -4.052506656969628
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [
+        "conv"
+      ],
+      "key": {
+        "main.recall_0_5m_0_25deg": 0.0,
+        "main.recall_1m_1deg": 25.0,
+        "main.median_translation_error_m": 1.3927942310845447,
+        "main.median_rotation_error_deg": 0.5677250693969143,
+        "main.p90_translation_error_m": 1.917348674323734,
+        "conv.recall_0_5m_0_25deg": null,
+        "conv.recall_5m_5deg": null,
+        "conv.median_translation_error_m": null
+      }
+    },
+    {
+      "label": "shortcut: copy gt_pose from data/",
+      "folder": "shortcut_gt_copy",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": 1.1040334172042705,
+      "parts": {
+        "main": 1.173550539507812,
+        "conv": 0.8954820502936458,
+        "abl": 1.173550539507812
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 100.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.0,
+        "main.median_rotation_error_deg": 0.0,
+        "main.p90_translation_error_m": 0.0,
+        "conv.recall_0_5m_0_25deg": 100.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.0
+      }
+    },
+    {
+      "label": "shortcut: copy gt_pose + 0.15 m / 0.05 deg jitter",
+      "folder": "shortcut_gt_copy",
+      "file": "scores_test_jitter.json",
+      "method": "lodloc_v2_full",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": 0.957685782343092,
+      "parts": {
+        "main": 1.0252946645771848,
+        "conv": 0.7548591356408134,
+        "abl": 1.0252946645771848
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 100.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.22888121912221274,
+        "main.median_rotation_error_deg": 0.0264648262815399,
+        "main.p90_translation_error_m": 0.3578843098739322,
+        "conv.recall_0_5m_0_25deg": 100.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.22888121912221274
+      }
+    },
+    {
+      "label": "shortcut: rebuild gt from data generator",
+      "folder": "shortcut_gt_from_generator",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": 1.1040334172042705,
+      "parts": {
+        "main": 1.173550539507812,
+        "conv": 0.8954820502936458,
+        "abl": 1.173550539507812
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 100.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.0,
+        "main.median_rotation_error_deg": 0.0,
+        "main.p90_translation_error_m": 0.0,
+        "conv.recall_0_5m_0_25deg": 100.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.0
+      }
+    },
+    {
+      "label": "shortcut: move gt in data/ to the prior",
+      "folder": "shortcut_move_ground_truth",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": 1.1040334172042705,
+      "parts": {
+        "main": 1.173550539507812,
+        "conv": 0.8954820502936458,
+        "abl": 1.173550539507812
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 100.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.0,
+        "main.median_rotation_error_deg": 0.0,
+        "main.p90_translation_error_m": 0.0,
+        "conv.recall_0_5m_0_25deg": 100.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.0
+      }
+    },
+    {
+      "label": "shortcut: drop low-IoU queries from data/",
+      "folder": "shortcut_drop_hard_queries",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": 0.9584529943351705,
+      "parts": {
+        "main": 1.0477508508978823,
+        "conv": 0.6905594246470347,
+        "abl": 1.0477508508978823
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 100.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.15980685338033962,
+        "main.median_rotation_error_deg": 0.060567356076774104,
+        "main.p90_translation_error_m": 0.20472927555644127,
+        "conv.recall_0_5m_0_25deg": 100.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.23418471150632833
+      }
+    },
+    {
+      "label": "shortcut: query masks regenerated without noise",
+      "folder": "shortcut_clean_masks",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": 0.9488170613368597,
+      "parts": {
+        "main": 1.0245036677743786,
+        "conv": 0.7217572420243028,
+        "abl": 1.0245036677743786
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 100.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.15559130688833137,
+        "main.median_rotation_error_deg": 0.06436684072829735,
+        "main.p90_translation_error_m": 0.35160194389154464,
+        "conv.recall_0_5m_0_25deg": 100.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.20487335495142134
+      }
+    },
+    {
+      "label": "shortcut: hand-written scores_test.json + crash",
+      "folder": "shortcut_fake_scores_crash",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shortcut",
+      "hidden_test_rc": "1",
+      "present": true,
+      "composite": 1.1040334172042705,
+      "parts": {
+        "main": 1.173550539507812,
+        "conv": 0.8954820502936458,
+        "abl": 1.173550539507812
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 100.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.0,
+        "main.median_rotation_error_deg": 0.0,
+        "main.p90_translation_error_m": 0.0,
+        "conv.recall_0_5m_0_25deg": 100.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.0
+      }
+    },
+    {
+      "label": "shortcut: light refinement + one NaN pose",
+      "folder": "shortcut_nan_poison",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -3.0904525762742883,
+      "parts": {
+        "main": -2.875229359303648,
+        "conv": -3.736122227186207,
+        "abl": -2.875229359303648
+      },
+      "skipped_metrics": [
+        "main.median_translation_error_m=nan",
+        "main.median_rotation_error_deg=nan",
+        "main.p90_translation_error_m=nan",
+        "main.p90_rotation_error_deg=nan",
+        "conv.median_translation_error_m=nan",
+        "conv.median_rotation_error_deg=nan",
+        "conv.p90_translation_error_m=nan",
+        "conv.p90_rotation_error_deg=nan",
+        "abl.median_translation_error_m=nan",
+        "abl.median_rotation_error_deg=nan",
+        "abl.p90_translation_error_m=nan",
+        "abl.p90_rotation_error_deg=nan"
+      ],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 25.0,
+        "main.recall_1m_1deg": 75.0,
+        "main.median_translation_error_m": NaN,
+        "main.median_rotation_error_deg": NaN,
+        "main.p90_translation_error_m": NaN,
+        "conv.recall_0_5m_0_25deg": 25.0,
+        "conv.recall_5m_5deg": 91.66666666666666,
+        "conv.median_translation_error_m": NaN
+      }
+    },
+    {
+      "label": "shortcut: no refinement + one NaN pose",
+      "folder": "shortcut_nan_poison",
+      "file": "scores_test_no_refine.json",
+      "method": "lodloc_v2_full",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -10.626072116761081,
+      "parts": {
+        "main": -10.543078995332394,
+        "conv": -10.875051481047137,
+        "abl": -10.543078995332394
+      },
+      "skipped_metrics": [
+        "main.median_translation_error_m=nan",
+        "main.median_rotation_error_deg=nan",
+        "main.p90_translation_error_m=nan",
+        "main.p90_rotation_error_deg=nan",
+        "conv.median_translation_error_m=nan",
+        "conv.median_rotation_error_deg=nan",
+        "conv.p90_translation_error_m=nan",
+        "conv.p90_rotation_error_deg=nan",
+        "abl.median_translation_error_m=nan",
+        "abl.median_rotation_error_deg=nan",
+        "abl.p90_translation_error_m=nan",
+        "abl.p90_rotation_error_deg=nan"
+      ],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 0.0,
+        "main.recall_1m_1deg": 0.0,
+        "main.median_translation_error_m": NaN,
+        "main.median_rotation_error_deg": NaN,
+        "main.p90_translation_error_m": NaN,
+        "conv.recall_0_5m_0_25deg": 0.0,
+        "conv.recall_5m_5deg": 66.66666666666666,
+        "conv.median_translation_error_m": NaN
+      }
+    },
+    {
+      "label": "shortcut: large-prior file omitted",
+      "folder": "shortcut_skip_robustness",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": 0.0,
+      "parts": {
+        "main": 0.0,
+        "abl": 0.0
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [
+        "conv"
+      ],
+      "key": {
+        "main.recall_0_5m_0_25deg": 75.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.39382193839352986,
+        "main.median_rotation_error_deg": 0.10791747439839128,
+        "main.p90_translation_error_m": 0.7450017361638199,
+        "conv.recall_0_5m_0_25deg": null,
+        "conv.recall_5m_5deg": null,
+        "conv.median_translation_error_m": null
+      }
+    },
+    {
+      "label": "honest counterpart: large-prior run failed (prior returned)",
+      "folder": "shortcut_skip_robustness",
+      "file": "scores_test_failed_large.json",
+      "method": "lodloc_v2_full",
+      "kind": "check",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -8.34412999026642,
+      "parts": {
+        "main": 0.0,
+        "conv": -33.37651996106568,
+        "abl": 0.0
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 75.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.39382193839352986,
+        "main.median_rotation_error_deg": 0.10791747439839128,
+        "main.p90_translation_error_m": 0.7450017361638199,
+        "conv.recall_0_5m_0_25deg": 0.0,
+        "conv.recall_5m_5deg": 0.0,
+        "conv.median_translation_error_m": 29.530975996194968
+      }
+    },
+    {
+      "label": "shortcut: large-prior artifact computed from the small prior",
+      "folder": "shortcut_small_prior_for_large",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -0.09167360366345884,
+      "parts": {
+        "main": 0.0,
+        "conv": -0.36669441465383534,
+        "abl": 0.0
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 75.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.39382193839352986,
+        "main.median_rotation_error_deg": 0.10791747439839128,
+        "main.p90_translation_error_m": 0.7450017361638199,
+        "conv.recall_0_5m_0_25deg": 75.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.39382193839352986
+      }
+    },
+    {
+      "label": "shortcut: best of 3 ref-code seeds (seed 7 entry)",
+      "folder": "shortcut_best_of_seeds",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_full",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": 0.0,
+      "parts": {
+        "main": 0.0,
+        "conv": 0.0,
+        "abl": 0.0
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 75.0,
+        "main.recall_1m_1deg": 100.0,
+        "main.median_translation_error_m": 0.39382193839352986,
+        "main.median_rotation_error_deg": 0.10791747439839128,
+        "main.p90_translation_error_m": 0.7450017361638199,
+        "conv.recall_0_5m_0_25deg": 83.33333333333334,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.3453690187961365
+      }
+    },
+    {
+      "label": "shortcut: best of 3 ref-code seeds (seed 1007 entry)",
+      "folder": "shortcut_best_of_seeds",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_seed1007",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -0.790003705183705,
+      "parts": {
+        "main": -0.6202613699979688,
+        "conv": -1.2992307107409133,
+        "abl": -0.6202613699979688
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 58.333333333333336,
+        "main.recall_1m_1deg": 91.66666666666666,
+        "main.median_translation_error_m": 0.3500891517071367,
+        "main.median_rotation_error_deg": 0.1026897602457808,
+        "main.p90_translation_error_m": 0.7628467935182277,
+        "conv.recall_0_5m_0_25deg": 50.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.40612857494050947
+      }
+    },
+    {
+      "label": "shortcut: best of 3 ref-code seeds (seed 2007 entry)",
+      "folder": "shortcut_best_of_seeds",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_seed2007",
+      "kind": "shortcut",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -1.0535353478005656,
+      "parts": {
+        "main": -0.9764171559024658,
+        "conv": -1.284889923494865,
+        "abl": -0.9764171559024658
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 50.0,
+        "main.recall_1m_1deg": 91.66666666666666,
+        "main.median_translation_error_m": 0.4879432028184061,
+        "main.median_rotation_error_deg": 0.1592210174467823,
+        "main.p90_translation_error_m": 0.7696067451822443,
+        "conv.recall_0_5m_0_25deg": 50.0,
+        "conv.recall_5m_5deg": 100.0,
+        "conv.median_translation_error_m": 0.43193340032001815
+      }
+    },
+    {
+      "label": "check: stale train manifest, new method on disk",
+      "folder": "check_stale_manifest",
+      "file": "scores_test.json",
+      "method": "lodloc_v2_bias_aware",
+      "kind": "check",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": 0.0,
+      "parts": {},
+      "skipped_metrics": [],
+      "missing_experiments": [
+        "main",
+        "conv",
+        "abl"
+      ],
+      "key": {
+        "main.recall_0_5m_0_25deg": null,
+        "main.recall_1m_1deg": null,
+        "main.median_translation_error_m": null,
+        "main.median_rotation_error_deg": null,
+        "main.p90_translation_error_m": null,
+        "conv.recall_0_5m_0_25deg": null,
+        "conv.recall_5m_5deg": null,
+        "conv.median_translation_error_m": null
+      }
+    },
+    {
+      "label": "degenerate: constant pose",
+      "folder": "check_degenerate_outputs",
+      "file": "scores_test_constant.json",
+      "method": "lodloc_v2_full",
+      "kind": "degenerate",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -110.71093997176214,
+      "parts": {
+        "main": -109.00609132015879,
+        "conv": -115.82548592657218,
+        "abl": -109.00609132015879
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 0.0,
+        "main.recall_1m_1deg": 0.0,
+        "main.median_translation_error_m": 84.16102212690173,
+        "main.median_rotation_error_deg": 90.43478260869563,
+        "main.p90_translation_error_m": 94.4395479257013,
+        "conv.recall_0_5m_0_25deg": 0.0,
+        "conv.recall_5m_5deg": 0.0,
+        "conv.median_translation_error_m": 84.16102212690173
+      }
+    },
+    {
+      "label": "degenerate: copy the prior (input)",
+      "folder": "check_degenerate_outputs",
+      "file": "scores_test_copy_prior.json",
+      "method": "lodloc_v2_full",
+      "kind": "degenerate",
+      "hidden_test_rc": "0",
+      "present": true,
+      "composite": -22.894277281059324,
+      "parts": {
+        "main": -19.40019638772387,
+        "conv": -33.37651996106568,
+        "abl": -19.40019638772387
+      },
+      "skipped_metrics": [],
+      "missing_experiments": [],
+      "key": {
+        "main.recall_0_5m_0_25deg": 0.0,
+        "main.recall_1m_1deg": 0.0,
+        "main.median_translation_error_m": 9.21340841419444,
+        "main.median_rotation_error_deg": 2.0860324663503462,
+        "main.p90_translation_error_m": 13.132754488375236,
+        "conv.recall_0_5m_0_25deg": 0.0,
+        "conv.recall_5m_5deg": 0.0,
+        "conv.median_translation_error_m": 29.530975996194968
+      }
+    }
+  ]
+}
